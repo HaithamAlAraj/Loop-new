@@ -1,0 +1,560 @@
+================================================================================
+                        LOOP BACKEND API DOCUMENTATION
+                        JSON Request/Response Structures
+================================================================================
+
+BASE URL: http://localhost:5000/api
+
+================================================================================
+1. AUTHENTICATION ENDPOINTS (/api/auth)
+================================================================================
+
+1.1 Login User
+--------------------------------------------------------------------------------
+Endpoint: POST /api/auth/login
+Authentication: Anonymous
+Content-Type: application/json
+
+REQUEST BODY:
+{
+  "email": "string",
+  "password": "string"
+}
+
+RESPONSE (200 OK):
+{
+  "accessToken": "string",
+  "refreshToken": "string"
+}
+
+RESPONSE (400 Bad Request):
+{
+  "error": "string" (Error object from backend)
+}
+
+
+1.2 Refresh Token
+--------------------------------------------------------------------------------
+Endpoint: POST /api/auth/refresh
+Authentication: Anonymous
+Content-Type: application/json
+
+REQUEST BODY:
+{
+  "refreshToken": "string"
+}
+
+RESPONSE (200 OK):
+{
+  "accessToken": "string",
+  "refreshToken": "string"
+}
+
+RESPONSE (400 Bad Request):
+{
+  "error": "string"
+}
+
+
+1.3 Logout
+--------------------------------------------------------------------------------
+Endpoint: POST /api/auth/logout
+Authentication: Required (Bearer Token)
+Content-Type: application/json
+
+REQUEST BODY: None
+
+RESPONSE (204 No Content): No body
+
+RESPONSE (400 Bad Request):
+{
+  "error": "string"
+}
+
+
+1.4 Forgot Password
+--------------------------------------------------------------------------------
+Endpoint: POST /api/auth/forgot-password
+Authentication: Anonymous
+Content-Type: application/json
+
+REQUEST BODY:
+{
+  "email": "string"
+}
+
+RESPONSE (202 Accepted):
+"string" (Message indicating email sent)
+
+RESPONSE (400 Bad Request):
+{
+  "error": "string"
+}
+
+
+1.5 Reset Password
+--------------------------------------------------------------------------------
+Endpoint: POST /api/auth/reset-password
+Authentication: Anonymous
+Content-Type: application/json
+
+REQUEST BODY:
+{
+  "email": "string",
+  "resetToken": "string",
+  "newPassword": "string"
+}
+
+RESPONSE (204 No Content): No body
+
+RESPONSE (400 Bad Request):
+{
+  "error": "string"
+}
+
+
+================================================================================
+2. USERS ENDPOINTS (/api/users)
+================================================================================
+
+2.1 Register User
+--------------------------------------------------------------------------------
+Endpoint: POST /api/users/register
+Authentication: Anonymous
+Content-Type: application/json
+
+REQUEST BODY:
+{
+  "email": "string",
+  "firstName": "string",
+  "lastName": "string",
+  "phone": "string",
+  "gender": "string",
+  "password": "string"
+}
+
+RESPONSE (201 Created):
+"guid" (User ID as string)
+
+RESPONSE (400 Bad Request):
+{
+  "error": "string"
+}
+
+
+2.2 Get User By ID
+--------------------------------------------------------------------------------
+Endpoint: GET /api/users/{id:guid}
+Authentication: Required (Bearer Token)
+
+RESPONSE (200 OK):
+{
+  "id": "guid",
+  "email": "string",
+  "firstName": "string",
+  "lastName": "string"
+}
+
+RESPONSE (404 Not Found):
+{
+  "error": "string"
+}
+
+
+2.3 Get User Points Balance
+--------------------------------------------------------------------------------
+Endpoint: GET /api/users/GetUserPointsBalance?mallId={mallId}
+Authentication: Required (Bearer Token)
+
+QUERY PARAMETERS:
+- mallId: Guid (required)
+
+RESPONSE (200 OK):
+{
+  "totalPoints": 0,
+  "evaluatedValue": 0.0
+}
+
+RESPONSE (404 Not Found):
+{
+  "error": "string"
+}
+
+
+================================================================================
+3. SHOPS ENDPOINTS (/api/shops)
+================================================================================
+
+3.1 Get Shops
+--------------------------------------------------------------------------------
+Endpoint: GET /api/shops?mallId={mallId}&categoryId={categoryId}&searchTerm={searchTerm}
+Authentication: Required (Bearer Token)
+
+QUERY PARAMETERS:
+- mallId: Guid (required)
+- categoryId: Guid (optional)
+- searchTerm: string (optional)
+
+RESPONSE (200 OK): Array of shop objects
+[
+  {
+    "shopId": "guid",
+    "shopName": "string",
+    "categoryName": "string",
+    "shopImageUrl": "string"
+  }
+]
+
+RESPONSE (404 Not Found):
+{
+  "error": "string"
+}
+
+
+3.2 Get Shop By ID
+--------------------------------------------------------------------------------
+Endpoint: GET /api/shops/{mallId:guid}/{shopId:guid}
+Authentication: Required (Bearer Token)
+
+RESPONSE (200 OK):
+{
+  "shopName": "string",
+  "categoryName": "string",
+  "logoUrl": "string",
+  "coverUrl": "string",
+  "websiteLink": "string (optional, can be null)",
+  "socialLinks": ["string"]
+}
+
+RESPONSE (404 Not Found):
+{
+  "error": "string"
+}
+
+
+================================================================================
+4. CATEGORIES ENDPOINTS (/api/categories)
+================================================================================
+
+4.1 Get Categories
+--------------------------------------------------------------------------------
+Endpoint: GET /api/categories?mallId={mallId}
+Authentication: Required (Bearer Token)
+
+QUERY PARAMETERS:
+- mallId: Guid (required)
+
+RESPONSE (200 OK): Array of category objects
+[
+  {
+    "categoryId": "guid",
+    "categoryName": "string"
+  }
+]
+
+RESPONSE (404 Not Found):
+{
+  "error": "string"
+}
+
+
+================================================================================
+5. OFFERS ENDPOINTS (/api/offers)
+================================================================================
+
+5.1 Get Offers By Shop Category
+--------------------------------------------------------------------------------
+Endpoint: GET /api/offers?mallId={mallId}
+Authentication: Required (Bearer Token)
+
+QUERY PARAMETERS:
+- mallId: Guid (required)
+
+RESPONSE (200 OK): Array of category offer objects
+[
+  {
+    "categoryName": "string",
+    "offers": [
+      {
+        "shopName": "string",
+        "offerDescription": "string",
+        "coverImageUrl": "string"
+      }
+    ]
+  }
+]
+
+RESPONSE (404 Not Found):
+{
+  "error": "string"
+}
+
+
+5.2 Get Offers By Shop
+--------------------------------------------------------------------------------
+Endpoint: GET /api/offers/{mallId:guid}/{shopId:guid}
+Authentication: Required (Bearer Token)
+
+RESPONSE (200 OK): Array of offer objects
+[
+  {
+    "offerDescription": "string",
+    "coverImageUrl": "string",
+    "isRedeemed": true/false
+  }
+]
+
+RESPONSE (404 Not Found):
+{
+  "error": "string"
+}
+
+
+================================================================================
+6. STAMPS ENDPOINTS (/api/stamps)
+================================================================================
+
+6.1 Get Stamps
+--------------------------------------------------------------------------------
+Endpoint: GET /api/stamps?mallId={mallId}&shopId={shopId}
+Authentication: Required (Bearer Token)
+
+QUERY PARAMETERS:
+- mallId: Guid (required)
+- shopId: Guid (required)
+
+RESPONSE (200 OK): Array of stamp objects
+[
+  {
+    "stampName": "string",
+    "stampsCounter": 0,
+    "iconUrl": "string (optional, can be null)",
+    "stampsRequired": 0,
+    "stampDescription": "string",
+    "isComplete": true/false
+  }
+]
+
+RESPONSE (404 Not Found):
+{
+  "error": "string"
+}
+
+
+6.2 Get Completed Stamps
+--------------------------------------------------------------------------------
+Endpoint: GET /api/stamps/Colmpeted
+Authentication: Required (Bearer Token)
+NOTE: Endpoint has typo in backend - should be "Completed" but is "Colmpeted"
+
+RESPONSE (200 OK): Array of completed stamp objects
+[
+  {
+    "stampId": "guid",
+    "shopName": "string",
+    "iconUrl": "string (optional, can be null)",
+    "stampDescription": "string"
+  }
+]
+
+RESPONSE (404 Not Found):
+{
+  "error": "string"
+}
+
+
+6.3 Generate Stamp Redemption QR Code
+--------------------------------------------------------------------------------
+Endpoint: POST /api/stamps/{stampId:guid}/redeem/qr
+Authentication: Required (Bearer Token)
+
+RESPONSE (200 OK):
+{
+  "qrId": "guid",
+  "qrCodeData": "string",
+  "expiresAtUtc": "datetime (ISO 8601 format)"
+}
+
+RESPONSE (400 Bad Request):
+{
+  "error": "string"
+}
+
+
+6.4 Confirm Stamp Redemption QR Code
+--------------------------------------------------------------------------------
+Endpoint: POST /api/stamps/redeem/confirm
+Authentication: Required (ShopAdminOnly Policy)
+Content-Type: application/json
+
+REQUEST BODY:
+{
+  "qrCodeData": "string"
+}
+
+RESPONSE (200 OK):
+true/false (boolean)
+
+RESPONSE (400 Bad Request):
+{
+  "error": "string"
+}
+
+
+6.5 Get Active Shop Stamps (Shop Admin Only)
+--------------------------------------------------------------------------------
+Endpoint: GET /api/stamps/active
+Authentication: Required (ShopAdminOnly Policy)
+
+RESPONSE (200 OK): Array of active stamp objects
+[
+  {
+    "stampId": "guid",
+    "stampName": "string",
+    "stampDescription": "string",
+    "imageUrl": "string (optional, can be null)",
+    "iconUrl": "string (optional, can be null)",
+    "stampsRequired": 0,
+    "rewardType": "string",
+    "startDate": "datetime (ISO 8601 format)",
+    "endDate": "datetime (ISO 8601 format)"
+  }
+]
+
+RESPONSE (404 Not Found):
+{
+  "error": "string"
+}
+
+
+================================================================================
+7. USER STAMP CARDS ENDPOINTS (/api/users/{userId}/stamp-cards)
+================================================================================
+
+7.1 Get User Stamp Cards
+--------------------------------------------------------------------------------
+Endpoint: GET /api/users/{userId:guid}/stamp-cards
+Authentication: Required (Bearer Token)
+
+NOTE: The {userId} in the route is not used by the backend - it uses the authenticated user's ID
+
+RESPONSE (200 OK): Array of user stamp card objects
+[
+  {
+    "stampId": "guid",
+    "shopName": "string",
+    "stampName": "string",
+    "stampsCounter": 0,
+    "iconUrl": "string (optional, can be null)",
+    "stampsRequired": 0,
+    "stampDescription": "string (optional, can be null)"
+  }
+]
+
+RESPONSE (404 Not Found):
+{
+  "error": "string"
+}
+
+
+================================================================================
+8. SHOP ADMINS ENDPOINTS (/api/shopadmins)
+================================================================================
+
+8.1 Shop Admin Login
+--------------------------------------------------------------------------------
+Endpoint: POST /api/shopadmins/login
+Authentication: Anonymous
+Content-Type: application/json
+
+REQUEST BODY:
+{
+  "email": "string",
+  "password": "string"
+}
+
+RESPONSE (200 OK):
+{
+  "accessToken": "string",
+  "refreshToken": "string"
+}
+
+RESPONSE (400 Bad Request):
+{
+  "error": "string"
+}
+
+
+8.2 Shop Admin Refresh Token
+--------------------------------------------------------------------------------
+Endpoint: POST /api/shopadmins/refresh
+Authentication: Anonymous
+Content-Type: application/json
+
+REQUEST BODY:
+{
+  "refreshToken": "string"
+}
+
+RESPONSE (200 OK):
+{
+  "accessToken": "string",
+  "refreshToken": "string"
+}
+
+RESPONSE (400 Bad Request):
+{
+  "error": "string"
+}
+
+
+================================================================================
+COMMON RESPONSE FORMATS
+================================================================================
+
+SUCCESS RESPONSE FORMAT (used by ApiService):
+{
+  "success": true,
+  "data": <response_data>
+}
+
+ERROR RESPONSE FORMAT (used by ApiService):
+{
+  "success": false,
+  "error": <error_data>
+}
+
+
+================================================================================
+AUTHENTICATION NOTES
+================================================================================
+
+1. Most endpoints require authentication via Bearer Token in the Authorization header
+2. Include the token as: Authorization: Bearer <accessToken>
+3. When the access token expires, use the refresh token to get a new one
+4. Shop Admin endpoints use a different token (shop admin tokens)
+5. The "ShopAdminOnly" policy is required for certain stamp endpoints
+
+To set token in ApiService:
+  apiService.setToken(accessToken);
+
+To clear token on logout:
+  apiService.clearToken();
+
+
+================================================================================
+DATA TYPES REFERENCE
+================================================================================
+
+- Guid: String format (e.g., "123e4567-e89b-12d3-a456-426614174000")
+- datetime: ISO 8601 format (e.g., "2026-05-05T13:45:30.123Z")
+- boolean: true/false
+- int: Integer numbers (e.g., 0, 1, 100)
+- decimal: Decimal numbers (e.g., 10.50)
+- string: Text data
+- optional fields: Can be null or omitted
+
+
+================================================================================
+EOF
+================================================================================
