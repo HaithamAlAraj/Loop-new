@@ -1,56 +1,46 @@
 import 'package:flutter/material.dart';
+import 'package:loop/core/utils/icons/app_icons.dart';
 
 class StampModel {
   final String id;
-  final String storeId;
+  final String? storeId;
   final String itemName;
-  final String description;
+  final String? description;
   final int totalSlots;
   final int completedSlots;
   final IconData icon;
   final bool isCompleted;
+  final String? shopName;
 
   const StampModel({
     required this.id,
-    required this.storeId,
+    this.storeId,
     required this.itemName,
-    required this.description,
+    this.description,
     required this.totalSlots,
     required this.completedSlots,
     required this.icon,
     required this.isCompleted,
+    this.shopName,
   });
-}
 
-List<StampModel> stamps = [
-  StampModel(
-    id: "1",
-    storeId: "1",
-    itemName: "itemName1",
-    description: "description1",
-    totalSlots: 14,
-    completedSlots: 6,
-    icon: Icons.circle,
-    isCompleted: false,
-  ),
-  StampModel(
-    id: "2",
-    storeId: "1",
-    itemName: "itemName2",
-    description: "description2",
-    totalSlots: 8,
-    completedSlots: 8,
-    icon: Icons.circle,
-    isCompleted: true,
-  ),
-  StampModel(
-    id: "3",
-    storeId: "2",
-    itemName: "itemName3",
-    description: "description3",
-    totalSlots: 3,
-    completedSlots: 2,
-    icon: Icons.circle,
-    isCompleted: false,
-  ),
-];
+  factory StampModel.fromJson(Map<String, dynamic> json) {
+    final completed = json['stampsCounter'] as int? ?? 0;
+    final required = json['stampsRequired'] as int? ?? 0;
+    return StampModel(
+      id: json['stampId'] as String? ?? '',
+      itemName: json['stampName'] as String? ?? '',
+      description: json['stampDescription'] as String?,
+      totalSlots: required,
+      completedSlots: completed,
+      icon: iconFromString(json['iconUrl'] as String?),
+      isCompleted: completed >= required && required > 0,
+      shopName: json['shopName'] as String?,
+    );
+  }
+
+  static IconData iconFromString(String? name) {
+    if (name == null || name.isEmpty) return Icons.circle;
+    return AppIcons.icons[name.toLowerCase()] ?? Icons.circle;
+  }
+}

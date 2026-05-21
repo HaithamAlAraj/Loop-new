@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import 'package:loop/controllers/auth_controller.dart';
 import 'package:loop/core/themes/color_palette.dart';
 import 'package:loop/views/screens/auth/login_screen.dart';
+import 'package:loop/views/screens/auth/signup_details_screen.dart';
 import 'package:loop/views/widgets/custom_textfield.dart';
 import 'package:loop/views/widgets/auth_widgets/glow_blob.dart';
 import 'package:provider/provider.dart';
@@ -132,7 +133,7 @@ class _SignupScreenState extends State<SignupScreen>
                             ),
                             SizedBox(height: 2.h),
                             Text(
-                              'Join us with your details to get started.',
+                              'Enter your credentials to get started.',
                               style: TextStyle(
                                 color: Color(0xFF516D7B),
                                 fontSize: 17.sp,
@@ -181,9 +182,9 @@ class _SignupScreenState extends State<SignupScreen>
                               obscureText: authProvider.obscureConfirmPassword,
                               prefixIcon: Icons.lock_outline,
                               suffixIcon: GestureDetector(
-                                onTap: authProvider.toggleObscurePassword,
+                                onTap: authProvider.toggleObscureConfirmPassword,
                                 child: Icon(
-                                  authProvider.obscurePassword
+                                  authProvider.obscureConfirmPassword
                                       ? Icons.visibility_off
                                       : Icons.visibility,
                                   color: const Color(0xFF607D8B),
@@ -195,9 +196,12 @@ class _SignupScreenState extends State<SignupScreen>
                             ),
                             SizedBox(height: 3.h),
                             ElevatedButton(
-                              onPressed: authProvider.isLoading
-                                  ? null
-                                  : () => authProvider.signup(),
+                              onPressed: () {
+                                if (authProvider.signupFormKey.currentState!
+                                    .validate()) {
+                                  Get.to(() => const SignupDetailsScreen());
+                                }
+                              },
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: ColorPalette.primary,
                                 foregroundColor: Colors.white,
@@ -206,22 +210,13 @@ class _SignupScreenState extends State<SignupScreen>
                                   borderRadius: BorderRadius.circular(16),
                                 ),
                               ),
-                              child: authProvider.isLoading
-                                  ? SizedBox(
-                                      height: 7.w,
-                                      width: 7.w,
-                                      child: CircularProgressIndicator(
-                                        strokeWidth: 2,
-                                        color: Colors.white,
-                                      ),
-                                    )
-                                  : Text(
-                                      'Sign Up',
-                                      style: TextStyle(
-                                        fontSize: 18.sp,
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                    ),
+                              child: Text(
+                                'Next',
+                                style: TextStyle(
+                                  fontSize: 18.sp,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
                             ),
                             SizedBox(height: 3.h),
                             Center(

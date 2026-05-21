@@ -55,7 +55,7 @@ class RedeemStampCard extends StatelessWidget {
                   ),
                   SizedBox(height: 1.h),
                   Text(
-                    stamp.description,
+                    stamp.description ?? '',
                     style: TextStyle(
                       fontSize: 15.sp,
                       fontWeight: FontWeight.w400,

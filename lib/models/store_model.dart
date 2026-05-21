@@ -1,70 +1,85 @@
 import 'package:loop/models/offer_model.dart';
 import 'package:loop/models/stamp_model.dart';
-import 'package:loop/models/tag.dart';
 
 class StoreModel {
   final String id;
-  final String mallId;
   final String coverImageLink;
   final String logoLink;
   final String name;
-  final List<Tag> tags;
   final Map<String, String> socialMediaLinks;
   final List<StampModel> stamps;
   final List<OfferModel> offers;
-  final List<String> reports;
+  final String? categoryName;
 
   const StoreModel({
     required this.id,
-    required this.mallId,
     this.coverImageLink = 'assets/images/cover1.jpg',
     this.logoLink = 'assets/images/store_logo.jpg',
     required this.name,
-    required this.tags,
-    this.socialMediaLinks = const {
-      'facebook': 'https://www.facebook.com/',
-      'instagram': 'https://www.instagram.com/',
-      'twitter': 'https://www.twitter.com/',
-      'tiktok': 'https://www.tiktok.com/',
-      'website': 'https://www.example.com/',
-    },
-    required this.stamps,
-    required this.offers,
-    this.reports = const [],
+    this.socialMediaLinks = const {},
+    this.stamps = const [],
+    this.offers = const [],
+    this.categoryName,
   });
 
-  static String formatTag(Tag tag) {
-    final name = tag.name;
-    if (name.isEmpty) return name;
-
-    final spaced = name.replaceAllMapped(
-      RegExp(r'([a-z])([A-Z])'),
-      (match) => '${match[1]} ${match[2]}',
+  factory StoreModel.fromJson(Map<String, dynamic> json) {
+    return StoreModel(
+      id: json['shopId'] as String? ?? '',
+      name: json['shopName'] as String? ?? '',
+      categoryName: json['categoryName'] as String?,
+      logoLink: json['shopImageUrl'] as String? ?? 'assets/images/store_logo.jpg',
     );
+  }
 
-    return '${spaced[0].toUpperCase()}${spaced.substring(1)}';
+  factory StoreModel.fromDetailJson(Map<String, dynamic> json, {String? shopId}) {
+    final rawLinks = json['socialLinks'];
+    Map<String, String> socialMediaLinks = const {};
+    if (rawLinks is List) {
+      socialMediaLinks = {
+        for (final link in rawLinks)
+          if (link is Map)
+            (link['name'] as String? ?? ''): (link['link'] as String? ?? ''),
+      };
+      socialMediaLinks.remove('');
+    } else if (rawLinks is Map) {
+      socialMediaLinks = rawLinks.map((k, v) => MapEntry(k.toString(), v.toString()));
+    }
+    final website = json['websiteLink'] as String?;
+    if (website != null && website.isNotEmpty) {
+      socialMediaLinks = Map<String, String>.from(socialMediaLinks);
+      socialMediaLinks['website'] = website;
+    }
+    return StoreModel(
+      id: shopId ?? json['shopId'] as String? ?? '',
+      name: json['shopName'] as String? ?? '',
+      categoryName: json['categoryName'] as String?,
+      logoLink: json['logoUrl'] as String? ?? 'assets/images/store_logo.jpg',
+      coverImageLink: json['coverUrl'] as String? ?? 'assets/images/cover1.jpg',
+      socialMediaLinks: socialMediaLinks,
+    );
+  }
+
+  StoreModel copyWith({
+    List<StampModel>? stamps,
+    List<OfferModel>? offers,
+    String? coverImageLink,
+    String? logoLink,
+    Map<String, String>? socialMediaLinks,
+  }) {
+    return StoreModel(
+      id: id,
+      coverImageLink: coverImageLink ?? this.coverImageLink,
+      logoLink: logoLink ?? this.logoLink,
+      name: name,
+      socialMediaLinks: socialMediaLinks ?? this.socialMediaLinks,
+      stamps: stamps ?? this.stamps,
+      offers: offers ?? this.offers,
+      categoryName: categoryName,
+    );
   }
 
   String get formattedTags {
-    return tags.isNotEmpty ? tags.map(formatTag).join(', ') : 'No category';
+    if (categoryName != null && categoryName!.isNotEmpty) return categoryName!;
+    return 'No category';
   }
 }
-
-List<StoreModel> stores = [
-  StoreModel(
-    id: "1",
-    mallId: "1",
-    name: "storeName1",
-    tags: [Tag.bakery, Tag.cafe],
-    stamps: stamps.where((stamp) => stamp.storeId == "1").toList(),
-    offers: offers.where((offer) => offer.storeId == "1").toList(),
-  ),
-  StoreModel(
-    id: "2",
-    mallId: "1",
-    name: "storeName2",
-    tags: [Tag.desserts, Tag.drinks],
-    stamps: stamps.where((stamp) => stamp.storeId == "2").toList(),
-    offers: offers.where((offer) => offer.storeId == "2").toList(),
-  ),
-];

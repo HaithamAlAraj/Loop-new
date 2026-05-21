@@ -24,6 +24,7 @@ dependencies:
   image_picker: ^1.2.1
   spinning_wheel: ^0.0.7
   flutter_native_splash: ^2.4.7
+  mime: ^2.0.0
 
 dev_dependencies:
   flutter_test:

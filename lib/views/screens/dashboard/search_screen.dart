@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:loop/controllers/dashboard_controller.dart';
 import 'package:loop/core/themes/color_palette.dart';
-import 'package:loop/models/tag.dart';
+import 'package:loop/models/category_model.dart';
 import 'package:loop/views/widgets/search_widgets/category_chip.dart';
 import 'package:loop/views/widgets/search_widgets/store_search_field.dart';
 import 'package:loop/views/widgets/search_widgets/store_tile.dart';
@@ -34,11 +34,11 @@ class SearchScreen extends StatelessWidget {
               SizedBox(height: 2.h),
               Builder(
                 builder: (context) {
+                  final categories = dashboardProvider.categories;
                   final orderedCategories = [
                     ...dashboardProvider.selectedCategories,
-                    ...Tag.values.where(
-                      (category) => !dashboardProvider.selectedCategories
-                          .contains(category),
+                    ...categories.where(
+                      (c) => !dashboardProvider.selectedCategories.contains(c),
                     ),
                   ];
                   return SizedBox(
@@ -48,7 +48,7 @@ class SearchScreen extends StatelessWidget {
                       itemCount: orderedCategories.length,
                       separatorBuilder: (_, _) => SizedBox(width: 2.w),
                       itemBuilder: (context, index) {
-                        final Tag category = orderedCategories[index];
+                        final CategoryModel category = orderedCategories[index];
                         final bool isSelected = dashboardProvider
                             .selectedCategories
                             .contains(category);

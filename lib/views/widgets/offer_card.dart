@@ -1,13 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:loop/models/offer_model.dart';
-import 'package:loop/models/store_model.dart';
+import 'package:loop/views/widgets/safe_network_image.dart';
 import 'package:sizer/sizer.dart';
 
 class OfferCard extends StatelessWidget {
   final OfferModel offer;
   final void Function()? onTap;
+  final String storeName;
 
-  const OfferCard({super.key, required this.offer, required this.onTap});
+  const OfferCard({
+    super.key,
+    required this.offer,
+    required this.onTap,
+    this.storeName = '',
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -27,26 +33,27 @@ class OfferCard extends StatelessWidget {
                 height: 15.h,
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(8),
-                  child: offer.imageUrl.isEmpty
-                      ? Container(
-                          color: Colors.grey.shade400,
-                          child: const Center(
+                  child: Container(
+                    color: Colors.grey.shade300,
+                    child: offer.imageUrl.isEmpty
+                        ? const Center(
                             child: Text(
                               "Image not found",
                               style: TextStyle(fontWeight: FontWeight.w600),
                             ),
-                          ),
-                        )
-                      : Image.asset(offer.imageUrl, fit: BoxFit.cover),
+                          )
+                        : SafeNetworkImage(imageUrl: offer.imageUrl),
+                  ),
                 ),
               ),
               SizedBox(height: 1.h),
-              Text(
-                stores.firstWhere((store) => store.id == offer.storeId).name,
-                style: TextStyle(fontWeight: FontWeight.w500, fontSize: 16.sp),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
+              if (storeName.isNotEmpty)
+                Text(
+                  storeName,
+                  style: TextStyle(fontWeight: FontWeight.w500, fontSize: 16.sp),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
               SizedBox(height: 1.h),
               Center(
                 child: Text(

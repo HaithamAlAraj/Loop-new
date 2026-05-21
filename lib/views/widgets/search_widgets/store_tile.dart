@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:loop/controllers/dashboard_controller.dart';
 import 'package:loop/core/themes/color_palette.dart';
 import 'package:loop/models/store_model.dart';
 import 'package:loop/views/screens/store_profile_screen.dart';
+import 'package:loop/views/widgets/safe_network_image.dart';
+import 'package:provider/provider.dart';
 import 'package:sizer/sizer.dart';
 
 class StoreTile extends StatelessWidget {
@@ -12,22 +15,16 @@ class StoreTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final dashboardProvider = context.read<DashboardProvider>();
     return ListTile(
-      leading: Container(
-        width: 16.w,
-        height: 16.w,
-        decoration: BoxDecoration(
+      leading: ClipRRect(
+        borderRadius: BorderRadius.circular(10),
+        child: Container(
+          width: 16.w,
+          height: 16.w,
           color: ColorPalette.primary.withValues(alpha: 0.12),
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: Colors.grey.shade200),
-        ),
-        alignment: Alignment.center,
-        child: Image.asset(
-          store.logoLink,
-          fit: BoxFit.contain,
-          errorBuilder: (_, _, _) {
-            return const Icon(Icons.error, color: ColorPalette.primary);
-          },
+          alignment: Alignment.center,
+          child: SafeNetworkImage(imageUrl: store.logoLink, fit: BoxFit.contain),
         ),
       ),
       title: Text(
@@ -43,7 +40,10 @@ class StoreTile extends StatelessWidget {
         overflow: TextOverflow.ellipsis,
       ),
       trailing: const Icon(Icons.chevron_right),
-      onTap: () => Get.to(StoreProfileScreen(store: store)),
+      onTap: () async {
+        final updated = await dashboardProvider.fetchShopStampsAndOffers(store.id);
+        Get.to(StoreProfileScreen(store: updated ?? store));
+      },
     );
   }
 }

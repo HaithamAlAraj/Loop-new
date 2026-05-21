@@ -3,7 +3,6 @@ import 'package:get/get.dart';
 import 'package:loop/controllers/auth_controller.dart';
 import 'package:loop/controllers/dashboard_controller.dart';
 import 'package:loop/core/themes/color_palette.dart';
-import 'package:loop/views/screens/profile/refer_screen.dart';
 import 'package:loop/views/screens/profile/settings_screen.dart';
 import 'package:loop/views/screens/profile/support_screen.dart';
 import 'package:loop/views/widgets/profile_widgets/profile_header.dart';
@@ -38,14 +37,10 @@ class ProfileScreen extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  ProfileHeader(user: dashboardProvider.user!),
+                  if (dashboardProvider.user != null)
+                    ProfileHeader(user: dashboardProvider.user!),
                   SizedBox(height: 3.5.h),
-                  ProfileMenuRow(
-                    left: 'Refer a friend',
-                    right: '',
-                    onTap: () => Get.to(() => const ReferScreen()),
-                  ),
-                  SizedBox(height: 2.h),
+
                   ProfileMenuRow(
                     left: 'Settings',
                     right: '',

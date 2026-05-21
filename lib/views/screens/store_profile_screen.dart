@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 import 'package:loop/core/themes/color_palette.dart';
 import 'package:loop/models/stamp_model.dart';
 import 'package:loop/models/store_model.dart';
 import 'package:loop/views/widgets/offer_card.dart';
+import 'package:loop/views/widgets/safe_network_image.dart';
 import 'package:loop/views/widgets/social_media_button.dart';
 import 'package:loop/views/widgets/stamp_card.dart';
 import 'package:sizer/sizer.dart';
@@ -32,7 +32,7 @@ class StoreProfileScreen extends StatelessWidget {
                 color: Colors.grey.shade300,
                 border: Border.all(color: Colors.grey.shade400),
               ),
-              child: Image.asset(store.coverImageLink, fit: BoxFit.cover),
+              child: SafeNetworkImage(imageUrl: store.coverImageLink),
             ),
             Padding(
               padding: EdgeInsets.all(4.w),
@@ -51,8 +51,8 @@ class StoreProfileScreen extends StatelessWidget {
                           border: Border.all(color: Colors.grey.shade400),
                         ),
                         clipBehavior: Clip.antiAlias,
-                        child: store.logoLink.isNotEmpty == true
-                            ? Image.asset(store.logoLink, fit: BoxFit.cover)
+                        child: store.logoLink.isNotEmpty
+                            ? SafeNetworkImage(imageUrl: store.logoLink)
                             : null,
                       ),
                       SizedBox(width: 4.w),
@@ -69,7 +69,7 @@ class StoreProfileScreen extends StatelessWidget {
                             ),
                             SizedBox(height: 1.h),
                             Text(
-                              'Tags: ${store.formattedTags}',
+                              'Tag: ${store.formattedTags}',
                               style: TextStyle(
                                 fontSize: 16.sp,
                                 color: Colors.grey.shade500,
@@ -84,43 +84,40 @@ class StoreProfileScreen extends StatelessWidget {
                   SizedBox(height: 3.h),
                   Builder(
                     builder: (context) {
-                      final socialButtons = <SocialMediaButton>[];
-                      final website = store.socialMediaLinks['website'];
-                      final facebook = store.socialMediaLinks['facebook'];
-                      final instagram = store.socialMediaLinks['instagram'];
-                      final tiktok = store.socialMediaLinks['tiktok'];
-                      if (website != null && website.isNotEmpty) {
-                        socialButtons.add(
-                          SocialMediaButton(icon: Icons.language, url: website),
-                        );
-                      }
-                      if (facebook != null && facebook.isNotEmpty) {
-                        socialButtons.add(
-                          SocialMediaButton(
-                            icon: Icons.facebook,
-                            url: facebook,
-                          ),
-                        );
-                      }
-                      if (instagram != null && instagram.isNotEmpty) {
-                        socialButtons.add(
-                          SocialMediaButton(
-                            icon: Icons.camera_alt_outlined,
-                            url: instagram,
-                          ),
-                        );
-                      }
-                      if (tiktok != null && tiktok.isNotEmpty) {
-                        socialButtons.add(
-                          SocialMediaButton(icon: Icons.tiktok, url: tiktok),
-                        );
-                      }
-                      if (socialButtons.isEmpty) {
-                        return const SizedBox.shrink();
-                      }
+                      final links = store.socialMediaLinks;
+                      if (links.isEmpty) return const SizedBox.shrink();
                       return Row(
                         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                        children: socialButtons,
+                        children: links.entries.map((e) {
+                          IconData icon;
+                          switch (e.key.toLowerCase()) {
+                            case 'website':
+                              icon = Icons.language;
+                              break;
+                            case 'facebook':
+                              icon = Icons.facebook;
+                              break;
+                            case 'instagram':
+                              icon = Icons.camera_alt_outlined;
+                              break;
+                            case 'tiktok':
+                              icon = Icons.tiktok;
+                              break;
+                            case 'twitter':
+                            case 'x':
+                              icon = Icons.alternate_email;
+                              break;
+                            case 'youtube':
+                              icon = Icons.play_circle_outline;
+                              break;
+                            case 'snapchat':
+                              icon = Icons.photo_camera_outlined;
+                              break;
+                            default:
+                              icon = Icons.link;
+                          }
+                          return SocialMediaButton(icon: icon, url: e.value);
+                        }).toList(),
                       );
                     },
                   ),
@@ -141,15 +138,7 @@ class StoreProfileScreen extends StatelessWidget {
                           .map(
                             (offer) => Column(
                               children: [
-                                OfferCard(
-                                  offer: offer,
-                                  onTap: () {
-                                    final store = stores.firstWhere(
-                                      (store) => store.id == offer.storeId,
-                                    );
-                                    Get.to(StoreProfileScreen(store: store));
-                                  },
-                                ),
+                                OfferCard(offer: offer, onTap: () {}),
                                 SizedBox(height: 1.h),
                               ],
                             ),
@@ -169,7 +158,7 @@ class StoreProfileScreen extends StatelessWidget {
                     const Text('No stamps available yet')
                   else
                     SizedBox(
-                      height: 20.5.h,
+                      height: 23.h,
                       child: ListView.separated(
                         scrollDirection: Axis.horizontal,
                         padding: EdgeInsets.symmetric(
@@ -182,7 +171,6 @@ class StoreProfileScreen extends StatelessWidget {
                           return StampCard(
                             stamp: StampModel(
                               id: stamp.id,
-                              storeId: stamp.storeId,
                               itemName: stamp.itemName,
                               description: stamp.description,
                               totalSlots: stamp.totalSlots,

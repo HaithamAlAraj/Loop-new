@@ -64,7 +64,7 @@ class _WheelScreenState extends State<WheelScreen> {
                   authProvider.user = authProvider.user!.copyWith(
                     points: authProvider.user!.points + reward!,
                   );
-                  //TODO: send reward to backend
+                  authProvider.addPoints(reward!);
                 });
               },
             ),
@@ -86,7 +86,8 @@ class _WheelScreenState extends State<WheelScreen> {
                 ),
               ),
             if (reward != null) SizedBox(height: 3.h),
-            ElevatedButton(
+            if (reward == null)
+              ElevatedButton(
               onPressed: () => controller.startSpin(),
               style: ElevatedButton.styleFrom(
                 backgroundColor: ColorPalette.primary,

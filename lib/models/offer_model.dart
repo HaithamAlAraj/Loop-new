@@ -3,19 +3,52 @@ class OfferModel {
   final String storeId;
   final String imageUrl;
   final String description;
+  final String shopName;
+  final bool isRedeemed;
 
   const OfferModel({
     required this.id,
-    required this.storeId,
+    this.storeId = '',
     this.imageUrl = 'assets/images/offer.jpg',
     required this.description,
+    this.shopName = '',
+    this.isRedeemed = false,
   });
-}
 
-List<OfferModel> offers = [
-  OfferModel(id: "1", storeId: "1", description: "description1"),
-  OfferModel(id: "2", storeId: "1", description: "description2"),
-  OfferModel(id: "3", storeId: "1", description: "description3"),
-  OfferModel(id: "4", storeId: "2", description: "description4"),
-  OfferModel(id: "5", storeId: "2", description: "description5"),
-];
+  factory OfferModel.fromShopJson(Map<String, dynamic> json, {required String shopId}) {
+    return OfferModel(
+      id: '',
+      storeId: shopId,
+      imageUrl: json['coverImageUrl'] as String? ?? '',
+      description: json['offerDescription'] as String? ?? '',
+      isRedeemed: json['isRedeemed'] as bool? ?? false,
+    );
+  }
+
+  factory OfferModel.fromCategoryItemJson(Map<String, dynamic> json) {
+    return OfferModel(
+      id: '',
+      imageUrl: json['coverImageUrl'] as String? ?? '',
+      description: json['offerDescription'] as String? ?? '',
+      shopName: json['shopName'] as String? ?? '',
+    );
+  }
+}
+class CategoryOffersModel {
+  final String categoryName;
+  final List<OfferModel> offers;
+
+  const CategoryOffersModel({
+    required this.categoryName,
+    required this.offers,
+  });
+
+  factory CategoryOffersModel.fromJson(Map<String, dynamic> json) {
+    return CategoryOffersModel(
+      categoryName: json['categoryName'] as String? ?? '',
+      offers: (json['offers'] as List? ?? [])
+          .map((e) => OfferModel.fromCategoryItemJson(e as Map<String, dynamic>))
+          .toList(),
+    );
+  }
+}

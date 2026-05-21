@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
+import 'package:mime/mime.dart';
 import 'api_url.dart';
 import '../services/auth_storage.dart';
 
@@ -9,10 +10,10 @@ class ApiService {
   ApiService({http.Client? client}) : _client = client ?? http.Client();
 
   Future<Map<String, String>> get _headers async => {
-        'Content-Type': 'application/json',
-        if (await AuthStorage.getToken() != null)
-          'Authorization': 'Bearer ${await AuthStorage.getToken()}',
-      };
+    'Content-Type': 'application/json',
+    if (await AuthStorage.getAccessToken() != null)
+      'Authorization': 'Bearer ${await AuthStorage.getAccessToken()}',
+  };
 
   // Auth endpoints
   Future<Map<String, dynamic>> login(String email, String password) async {
@@ -21,7 +22,7 @@ class ApiService {
       headers: await _headers,
       body: jsonEncode({'email': email, 'password': password}),
     );
-    return _handleResponse(response);
+    return _handleResponse(response.body, response.statusCode);
   }
 
   Future<Map<String, dynamic>> refreshToken(String refreshToken) async {
@@ -30,7 +31,7 @@ class ApiService {
       headers: await _headers,
       body: jsonEncode({'refreshToken': refreshToken}),
     );
-    return _handleResponse(response);
+    return _handleResponse(response.body, response.statusCode);
   }
 
   Future<Map<String, dynamic>> logout() async {
@@ -38,8 +39,7 @@ class ApiService {
       Uri.parse(ApiUrl.logout),
       headers: await _headers,
     );
-    await AuthStorage.clearToken();
-    return _handleResponse(response);
+    return _handleResponse(response.body, response.statusCode);
   }
 
   Future<Map<String, dynamic>> forgotPassword(String email) async {
@@ -48,11 +48,14 @@ class ApiService {
       headers: await _headers,
       body: jsonEncode({'email': email}),
     );
-    return _handleResponse(response);
+    return _handleResponse(response.body, response.statusCode);
   }
 
   Future<Map<String, dynamic>> resetPassword(
-      String email, String resetToken, String newPassword) async {
+    String email,
+    String resetToken,
+    String newPassword,
+  ) async {
     final response = await _client.post(
       Uri.parse(ApiUrl.resetPassword),
       headers: await _headers,
@@ -62,17 +65,18 @@ class ApiService {
         'newPassword': newPassword,
       }),
     );
-    return _handleResponse(response);
+    return _handleResponse(response.body, response.statusCode);
   }
 
   // Users endpoints
   Future<Map<String, dynamic>> register(
-      String email,
-      String firstName,
-      String lastName,
-      String phone,
-      String gender,
-      String password) async {
+    String email,
+    String firstName,
+    String lastName,
+    String phone,
+    String gender,
+    String password,
+  ) async {
     final response = await _client.post(
       Uri.parse(ApiUrl.register),
       headers: await _headers,
@@ -85,7 +89,7 @@ class ApiService {
         'password': password,
       }),
     );
-    return _handleResponse(response);
+    return _handleResponse(response.body, response.statusCode);
   }
 
   Future<Map<String, dynamic>> getUserById(String id) async {
@@ -93,85 +97,85 @@ class ApiService {
       Uri.parse('${ApiUrl.getUserById}/$id'),
       headers: await _headers,
     );
-    return _handleResponse(response);
+    return _handleResponse(response.body, response.statusCode);
   }
 
   Future<Map<String, dynamic>> getUserPointsBalance(String mallId) async {
     final response = await _client.get(
-      Uri.parse(ApiUrl.getUserPointsBalance).replace(
-        queryParameters: {'mallId': mallId},
-      ),
+      Uri.parse(
+        ApiUrl.getUserPointsBalance,
+      ).replace(queryParameters: {'mallId': mallId}),
       headers: await _headers,
     );
-    return _handleResponse(response);
+    return _handleResponse(response.body, response.statusCode);
   }
 
   // Shops endpoints
   Future<Map<String, dynamic>> getShops(
-      String mallId, String? categoryId, String? searchTerm) async {
-    final queryParams = {
-      'mallId': mallId,
-      if (categoryId != null) 'categoryId': categoryId,
-      if (searchTerm != null) 'searchTerm': searchTerm,
-    };
+    String mallId,
+    String? categoryId,
+    String? searchTerm,
+  ) async {
+    final queryParams = <String, String>{};
+    if (categoryId != null) queryParams['categoryId'] = categoryId;
+    if (searchTerm != null) queryParams['searchTerm'] = searchTerm;
     final response = await _client.get(
       Uri.parse(ApiUrl.getShops).replace(queryParameters: queryParams),
-      headers: await _headers,
+      headers: {...await _headers, ApiUrl.mallIdHeader: mallId},
     );
-    return _handleResponse(response);
+    return _handleResponse(response.body, response.statusCode);
   }
 
-  Future<Map<String, dynamic>> getShopById(
-      String mallId, String shopId) async {
+  Future<Map<String, dynamic>> getShopById(String mallId, String shopId) async {
     final response = await _client.get(
-      Uri.parse('${ApiUrl.getShopById}/$mallId/$shopId'),
-      headers: await _headers,
+      Uri.parse('${ApiUrl.getShopById}/$shopId'),
+      headers: {...await _headers, ApiUrl.mallIdHeader: mallId},
     );
-    return _handleResponse(response);
+    return _handleResponse(response.body, response.statusCode);
   }
 
   // Categories endpoints
   Future<Map<String, dynamic>> getCategories(String mallId) async {
     final response = await _client.get(
-      Uri.parse(ApiUrl.getCategories).replace(
-        queryParameters: {'mallId': mallId},
-      ),
+      Uri.parse(
+        ApiUrl.getCategories,
+      ).replace(queryParameters: {'mallId': mallId}),
       headers: await _headers,
     );
-    return _handleResponse(response);
+    return _handleResponse(response.body, response.statusCode);
   }
 
   // Offers endpoints
-  Future<Map<String, dynamic>> getOffersByShopCategory(
-      String mallId) async {
+  Future<Map<String, dynamic>> getOffersByShopCategory(String mallId) async {
     final response = await _client.get(
-      Uri.parse(ApiUrl.getOffersByShopCategory).replace(
-        queryParameters: {'mallId': mallId},
-      ),
+      Uri.parse(
+        ApiUrl.getOffersByShopCategory,
+      ).replace(queryParameters: {'mallId': mallId}),
       headers: await _headers,
     );
-    return _handleResponse(response);
+    return _handleResponse(response.body, response.statusCode);
   }
 
   Future<Map<String, dynamic>> getOffersByShop(
-      String mallId, String shopId) async {
+    String mallId,
+    String shopId,
+  ) async {
     final response = await _client.get(
       Uri.parse('${ApiUrl.getOffersByShop}/$mallId/$shopId'),
       headers: await _headers,
     );
-    return _handleResponse(response);
+    return _handleResponse(response.body, response.statusCode);
   }
 
   // Stamps endpoints
-  Future<Map<String, dynamic>> getStamps(
-      String mallId, String shopId) async {
+  Future<Map<String, dynamic>> getStamps(String mallId, String shopId) async {
     final response = await _client.get(
-      Uri.parse(ApiUrl.getStamps).replace(
-        queryParameters: {'mallId': mallId, 'shopId': shopId},
-      ),
+      Uri.parse(
+        ApiUrl.getStamps,
+      ).replace(queryParameters: {'mallId': mallId, 'shopId': shopId}),
       headers: await _headers,
     );
-    return _handleResponse(response);
+    return _handleResponse(response.body, response.statusCode);
   }
 
   Future<Map<String, dynamic>> getCompletedStamps() async {
@@ -179,25 +183,24 @@ class ApiService {
       Uri.parse(ApiUrl.getCompletedStamps),
       headers: await _headers,
     );
-    return _handleResponse(response);
+    return _handleResponse(response.body, response.statusCode);
   }
 
   Future<Map<String, dynamic>> generateRedemptionQr(String stampId) async {
     final response = await _client.post(
-      Uri.parse('${ApiUrl.generateRedemptionQr}/$stampId/redeem/qr'),
+      Uri.parse('${ApiUrl.getStamps}/$stampId/redemption-qr'),
       headers: await _headers,
     );
-    return _handleResponse(response);
+    return _handleResponse(response.body, response.statusCode);
   }
 
-  Future<Map<String, dynamic>> confirmRedemptionQr(
-      String qrCodeData) async {
+  Future<Map<String, dynamic>> confirmRedemptionQr(String qrId) async {
     final response = await _client.post(
       Uri.parse(ApiUrl.confirmRedemptionQr),
       headers: await _headers,
-      body: jsonEncode({'qrCodeData': qrCodeData}),
+      body: jsonEncode({'qrId': qrId}),
     );
-    return _handleResponse(response);
+    return _handleResponse(response.body, response.statusCode);
   }
 
   Future<Map<String, dynamic>> getActiveShopStamps() async {
@@ -205,45 +208,201 @@ class ApiService {
       Uri.parse(ApiUrl.getActiveShopStamps),
       headers: await _headers,
     );
-    return _handleResponse(response);
+    return _handleResponse(response.body, response.statusCode);
   }
 
   // User Stamp Cards endpoints
-  Future<Map<String, dynamic>> getUserStampCards(String userId) async {
+  Future<Map<String, dynamic>> getUserStampCards() async {
     final response = await _client.get(
-      Uri.parse('${ApiUrl.getUserStampCards}/$userId/stamp-cards'),
+      Uri.parse(ApiUrl.getUserStampCards),
       headers: await _headers,
     );
-    return _handleResponse(response);
+    return _handleResponse(response.body, response.statusCode);
   }
 
   // Shop Admins endpoints
   Future<Map<String, dynamic>> shopAdminLogin(
-      String email, String password) async {
+    String email,
+    String password,
+  ) async {
     final response = await _client.post(
       Uri.parse(ApiUrl.shopAdminLogin),
       headers: await _headers,
       body: jsonEncode({'email': email, 'password': password}),
     );
-    return _handleResponse(response);
+    return _handleResponse(response.body, response.statusCode);
   }
 
-  Future<Map<String, dynamic>> shopAdminRefresh(
-      String refreshToken) async {
+  Future<Map<String, dynamic>> shopAdminRefresh(String refreshToken) async {
     final response = await _client.post(
       Uri.parse(ApiUrl.shopAdminRefresh),
       headers: await _headers,
       body: jsonEncode({'refreshToken': refreshToken}),
     );
-    return _handleResponse(response);
+    return _handleResponse(response.body, response.statusCode);
   }
 
-  Map<String, dynamic> _handleResponse(http.Response response) {
-    final body = jsonDecode(response.body);
-    if (response.statusCode >= 200 && response.statusCode < 300) {
-      return {'success': true, 'data': body};
+  Future<Map<String, dynamic>> shopAdminConfirmPointsRedemptionQr(
+    String qrId,
+  ) async {
+    final response = await _client.post(
+      Uri.parse(ApiUrl.shopAdminConfirmPointsRedemptionQr),
+      headers: await _headers,
+      body: jsonEncode({'qrId': qrId}),
+    );
+    return _handleResponse(response.body, response.statusCode);
+  }
+
+  // Users - new endpoints
+  Future<Map<String, dynamic>> getLoginUserDetails() async {
+    final response = await _client.get(
+      Uri.parse(ApiUrl.getLoginUserDetails),
+      headers: await _headers,
+    );
+    return _handleResponse(response.body, response.statusCode);
+  }
+
+  Future<Map<String, dynamic>> updateMyProfile({
+    String? firstName,
+    String? lastName,
+    String? phone,
+    String? gender,
+    String? profileImageUrl,
+  }) async {
+    final body = <String, dynamic>{};
+    if (firstName != null) body['firstName'] = firstName;
+    if (lastName != null) body['lastName'] = lastName;
+    if (phone != null) body['phone'] = phone;
+    if (gender == 'Male') body['gender'] = 1;
+    if (gender == 'Female') body['gender'] = 2;
+    if (profileImageUrl != null) body['profileImageUrl'] = profileImageUrl;
+    final response = await _client.put(
+      Uri.parse(ApiUrl.updateMyProfile),
+      headers: await _headers,
+      body: jsonEncode(body),
+    );
+    return _handleResponse(response.body, response.statusCode);
+  }
+
+  Future<Map<String, dynamic>> generatePointsRedemptionQr(
+    int pointsToRedeem,
+  ) async {
+    final response = await _client.post(
+      Uri.parse(ApiUrl.generatePointsRedemptionQr),
+      headers: await _headers,
+      body: jsonEncode({'pointsToRedeem': pointsToRedeem}),
+    );
+    return _handleResponse(response.body, response.statusCode);
+  }
+
+  Future<Map<String, dynamic>> generateCollectQr(
+    String stampId,
+    int stampsCount,
+  ) async {
+    final response = await _client.post(
+      Uri.parse(
+        '${ApiUrl.getStamps}/$stampId/collection-qr',
+      ).replace(queryParameters: {'stampsCount': stampsCount.toString()}),
+      headers: await _headers,
+    );
+    return _handleResponse(response.body, response.statusCode);
+  }
+
+  Future<Map<String, dynamic>> scanCollectQr(String qrId) async {
+    final response = await _client.post(
+      Uri.parse(ApiUrl.scanCollectQr),
+      headers: await _headers,
+      body: jsonEncode({'qrId': qrId}),
+    );
+    return _handleResponse(response.body, response.statusCode);
+  }
+
+  // Receipts endpoints
+  Future<Map<String, dynamic>> processReceiptOcr(
+    String mallId,
+    String fileName,
+    List<int> fileBytes,
+  ) async {
+    final request = http.MultipartRequest(
+      'POST',
+      Uri.parse(ApiUrl.receiptsOcr),
+    );
+
+    request.headers.addAll(await _headers);
+    request.headers[ApiUrl.mallIdHeader] = mallId;
+
+    final mimeType = lookupMimeType(fileName) ?? 'image/jpeg';
+    final mimeParts = mimeType.split('/');
+
+    request.files.add(
+      http.MultipartFile.fromBytes(
+        'file',
+        fileBytes,
+        filename: fileName,
+        contentType: http.MediaType(mimeParts[0], mimeParts[1]),
+      ),
+    );
+
+    final streamedResponse = await _client.send(request);
+
+    final responseBody = await streamedResponse.stream.bytesToString();
+
+    return _handleResponse(responseBody, streamedResponse.statusCode);
+  }
+
+  Future<Map<String, dynamic>> uploadProfileImage(
+    String fileName,
+    List<int> fileBytes,
+  ) async {
+    final request = http.MultipartRequest(
+      'POST',
+      Uri.parse(ApiUrl.uploadProfileImage),
+    );
+
+    request.headers.addAll(await _headers);
+
+    final mimeType = lookupMimeType(fileName) ?? 'image/jpeg';
+    final mimeParts = mimeType.split('/');
+
+    request.files.add(
+      http.MultipartFile.fromBytes(
+        'ImageFile',
+        fileBytes,
+        filename: fileName,
+        contentType: http.MediaType(mimeParts[0], mimeParts[1]),
+      ),
+    );
+
+    final streamedResponse = await _client.send(request);
+    final responseBody = await streamedResponse.stream.bytesToString();
+    return _handleResponse(responseBody, streamedResponse.statusCode);
+  }
+
+  Future<Map<String, dynamic>> addPoints(int amount) async {
+    final response = await _client.post(
+      Uri.parse(ApiUrl.addPoints),
+      headers: await _headers,
+      body: jsonEncode({'amount': amount}),
+    );
+    return _handleResponse(response.body, response.statusCode);
+  }
+
+  Map<String, dynamic> _handleResponse(String body, int statusCode) {
+    if (statusCode >= 200 && statusCode < 300) {
+      if (body.isEmpty) {
+        return {'success': true, 'data': null};
+      }
+      return {'success': true, 'data': jsonDecode(body)};
     }
-    return {'success': false, 'error': body};
+
+    if (body.isEmpty) {
+      return {
+        'success': false,
+        'error': 'Request failed with status $statusCode',
+      };
+    }
+
+    return {'success': false, 'error': jsonDecode(body)};
   }
 
   void dispose() => _client.close();

@@ -1,20 +1,36 @@
 import 'package:shared_preferences/shared_preferences.dart';
 
 class AuthStorage {
-  static const String tokenKey = "auth_token";
+  static const String accessTokenKey = "access_token";
+  static const String refreshTokenKey = "refresh_token";
 
-  static Future<void> setToken(String token) async {
+  static Future<void> setAccessToken(String token) async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(tokenKey, token);
+    await prefs.setString(accessTokenKey, token);
   }
 
-  static Future<String?> getToken() async {
+  static Future<void> setRefreshToken(String token) async {
     final prefs = await SharedPreferences.getInstance();
-    return prefs.getString(tokenKey);
+    await prefs.setString(refreshTokenKey, token);
   }
 
-  static Future<void> clearToken() async {
+  static Future<String?> getAccessToken() async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.remove(tokenKey);
+    return prefs.getString(accessTokenKey);
+  }
+
+  static Future<String?> getRefreshToken() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getString(refreshTokenKey);
+  }
+
+  static Future<void> clearAccessToken() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(accessTokenKey);
+  }
+
+  static Future<void> clearRefreshToken() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(refreshTokenKey);
   }
 }

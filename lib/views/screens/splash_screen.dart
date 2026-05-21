@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:loop/controllers/dashboard_controller.dart';
+import 'package:loop/core/services/auth_storage.dart';
 import 'package:loop/views/screens/dashboard/dashboard_screen.dart';
 import 'package:provider/provider.dart';
 import '../../controllers/auth_controller.dart';
@@ -21,13 +23,17 @@ class _SplashScreenState extends State<SplashScreen> {
 
   void checkAuthStatus() async {
     final authProvider = context.read<AuthProvider>();
+    final dashboardProvider = context.read<DashboardProvider>();
     await authProvider.checkToken();
 
-    Get.offAll(
-      () => authProvider.token != null
-          ? const DashboardScreen()
-          : const LoginScreen(),
-    );
+    if (authProvider.isLoggedIn) {
+      await dashboardProvider.initialization;
+      Get.offAll(() => const DashboardScreen());
+    } else {
+      await AuthStorage.clearAccessToken();
+      await AuthStorage.clearRefreshToken();
+      Get.offAll(() => const LoginScreen());
+    }
   }
 
   @override

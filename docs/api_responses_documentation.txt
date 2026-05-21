@@ -3,7 +3,14 @@
                         JSON Request/Response Structures
 ================================================================================
 
-BASE URL: http://localhost:5000/api
+BASE URL (Backend config): http://+:8080/api
+DEV BASE URL: http://localhost:5000/api
+FLUTTER CONFIG: http://192.168.1.44:8080/api
+
+COMMON HEADERS:
+- Content-Type: application/json (for all non-multipart requests)
+- Authorization: Bearer <accessToken> (for authenticated endpoints)
+- X-Mall-Id: <mallId guid> (for shops/receipts endpoints that require it)
 
 ================================================================================
 1. AUTHENTICATION ENDPOINTS (/api/auth)
@@ -18,6 +25,7 @@ Content-Type: application/json
 REQUEST BODY:
 {
   "email": "string",
+  
   "password": "string"
 }
 
@@ -29,7 +37,7 @@ RESPONSE (200 OK):
 
 RESPONSE (400 Bad Request):
 {
-  "error": "string" (Error object from backend)
+  "error": "string"
 }
 
 
@@ -60,7 +68,6 @@ RESPONSE (400 Bad Request):
 --------------------------------------------------------------------------------
 Endpoint: POST /api/auth/logout
 Authentication: Required (Bearer Token)
-Content-Type: application/json
 
 REQUEST BODY: None
 
@@ -145,14 +152,17 @@ RESPONSE (400 Bad Request):
 2.2 Get User By ID
 --------------------------------------------------------------------------------
 Endpoint: GET /api/users/{id:guid}
-Authentication: Required (Bearer Token)
+Authentication: Required (Bearer Token, UserOnly policy)
 
 RESPONSE (200 OK):
 {
   "id": "guid",
   "email": "string",
   "firstName": "string",
-  "lastName": "string"
+  "lastName": "string",
+  "phone": "string",
+  "gender": "string",
+  "profileImageUrl": "string (optional, can be null)"
 }
 
 RESPONSE (404 Not Found):
@@ -161,10 +171,32 @@ RESPONSE (404 Not Found):
 }
 
 
-2.3 Get User Points Balance
+2.3 Get Current User Details
 --------------------------------------------------------------------------------
-Endpoint: GET /api/users/GetUserPointsBalance?mallId={mallId}
-Authentication: Required (Bearer Token)
+Endpoint: GET /api/users/me
+Authentication: Required (Bearer Token, UserOnly policy)
+
+RESPONSE (200 OK):
+{
+  "id": "guid",
+  "email": "string",
+  "firstName": "string",
+  "lastName": "string",
+  "phone": "string",
+  "gender": "string",
+  "profileImageUrl": "string (optional, can be null)"
+}
+
+RESPONSE (404 Not Found):
+{
+  "error": "string"
+}
+
+
+2.4 Get User Points Balance
+--------------------------------------------------------------------------------
+Endpoint: GET /api/users/points/balance?mallId={mallId}
+Authentication: Required (Bearer Token, UserOnly policy)
 
 QUERY PARAMETERS:
 - mallId: Guid (required)
@@ -181,17 +213,117 @@ RESPONSE (404 Not Found):
 }
 
 
+2.5 Update My Profile
+--------------------------------------------------------------------------------
+Endpoint: PUT /api/users/me
+Authentication: Required (Bearer Token, UserOnly policy)
+Content-Type: application/json
+
+REQUEST BODY (all fields optional, at least one required):
+{
+  "firstName": "string (optional)",
+  "lastName": "string (optional)",
+  "phone": "string (optional)",
+  "gender": "integer (optional, 1=Male, 2=Female)",
+  "profileImageUrl": "string (optional)"
+}
+
+RESPONSE (200 OK):
+{
+  "id": "guid",
+  "email": "string",
+  "firstName": "string",
+  "lastName": "string",
+  "phone": "string",
+  "gender": "string",
+  "profileImageUrl": "string (optional, can be null)"
+}
+
+RESPONSE (400 Bad Request):
+{
+  "error": "string"
+}
+
+RESPONSE (404 Not Found):
+{
+  "error": "string"
+}
+
+
+2.6 Generate Points Redemption QR
+--------------------------------------------------------------------------------
+Endpoint: POST /api/users/points/redemption-qr
+Authentication: Required (Bearer Token, UserOnly policy)
+Content-Type: application/json
+
+REQUEST BODY:
+{
+  "pointsToRedeem": 0
+}
+
+RESPONSE (200 OK):
+{
+  "qrId": "guid",
+  "expiresAtUtc": "datetime (ISO 8601 format)"
+}
+
+RESPONSE (400 Bad Request):
+{
+  "error": "string"
+}
+
+
+2.7 Upload Profile Image
+--------------------------------------------------------------------------------
+Endpoint: POST /api/users/profile-image
+Authentication: Required (Bearer Token, UserOnly policy)
+Content-Type: multipart/form-data
+
+REQUEST: Multipart form with a single file field
+- ImageFile: image file (required, allowed formats: jpg, jpeg, png, gif, webp, max 5MB)
+
+RESPONSE (200 OK):
+true (boolean)
+
+RESPONSE (400 Bad Request):
+{
+  "error": "string"
+}
+
+
+2.8 Add Points To User
+--------------------------------------------------------------------------------
+Endpoint: POST /api/users/points
+Authentication: Required (Bearer Token, UserOnly policy)
+Content-Type: application/json
+
+REQUEST BODY:
+{
+  "amount": 0
+}
+
+RESPONSE (200 OK):
+true (boolean)
+
+RESPONSE (400 Bad Request):
+{
+  "error": "string"
+}
+
+
 ================================================================================
 3. SHOPS ENDPOINTS (/api/shops)
 ================================================================================
 
+NOTE: All Shops endpoints require the X-Mall-Id header instead of query param.
+
 3.1 Get Shops
 --------------------------------------------------------------------------------
-Endpoint: GET /api/shops?mallId={mallId}&categoryId={categoryId}&searchTerm={searchTerm}
-Authentication: Required (Bearer Token)
+Endpoint: GET /api/shops?categoryId={categoryId}&searchTerm={searchTerm}
+Authentication: Required (Bearer Token, UserOnly policy)
+Headers: X-Mall-Id: <mallId guid>
 
 QUERY PARAMETERS:
-- mallId: Guid (required)
 - categoryId: Guid (optional)
 - searchTerm: string (optional)
 
@@ -213,8 +345,9 @@ RESPONSE (404 Not Found):
 
 3.2 Get Shop By ID
 --------------------------------------------------------------------------------
-Endpoint: GET /api/shops/{mallId:guid}/{shopId:guid}
-Authentication: Required (Bearer Token)
+Endpoint: GET /api/shops/{shopId:guid}
+Authentication: Required (Bearer Token, UserOnly policy)
+Headers: X-Mall-Id: <mallId guid>
 
 RESPONSE (200 OK):
 {
@@ -223,7 +356,12 @@ RESPONSE (200 OK):
   "logoUrl": "string",
   "coverUrl": "string",
   "websiteLink": "string (optional, can be null)",
-  "socialLinks": ["string"]
+  "socialLinks": [
+    {
+      "name": "string",
+      "link": "string"
+    }
+  ]
 }
 
 RESPONSE (404 Not Found):
@@ -239,7 +377,7 @@ RESPONSE (404 Not Found):
 4.1 Get Categories
 --------------------------------------------------------------------------------
 Endpoint: GET /api/categories?mallId={mallId}
-Authentication: Required (Bearer Token)
+Authentication: Required (Bearer Token, UserOnly policy)
 
 QUERY PARAMETERS:
 - mallId: Guid (required)
@@ -265,7 +403,7 @@ RESPONSE (404 Not Found):
 5.1 Get Offers By Shop Category
 --------------------------------------------------------------------------------
 Endpoint: GET /api/offers?mallId={mallId}
-Authentication: Required (Bearer Token)
+Authentication: Required (Bearer Token, UserOnly policy)
 
 QUERY PARAMETERS:
 - mallId: Guid (required)
@@ -293,7 +431,7 @@ RESPONSE (404 Not Found):
 5.2 Get Offers By Shop
 --------------------------------------------------------------------------------
 Endpoint: GET /api/offers/{mallId:guid}/{shopId:guid}
-Authentication: Required (Bearer Token)
+Authentication: Required (Bearer Token, UserOnly policy)
 
 RESPONSE (200 OK): Array of offer objects
 [
@@ -317,7 +455,7 @@ RESPONSE (404 Not Found):
 6.1 Get Stamps
 --------------------------------------------------------------------------------
 Endpoint: GET /api/stamps?mallId={mallId}&shopId={shopId}
-Authentication: Required (Bearer Token)
+Authentication: Required (Bearer Token, UserOnly policy)
 
 QUERY PARAMETERS:
 - mallId: Guid (required)
@@ -343,9 +481,8 @@ RESPONSE (404 Not Found):
 
 6.2 Get Completed Stamps
 --------------------------------------------------------------------------------
-Endpoint: GET /api/stamps/Colmpeted
-Authentication: Required (Bearer Token)
-NOTE: Endpoint has typo in backend - should be "Completed" but is "Colmpeted"
+Endpoint: GET /api/stamps/completed
+Authentication: Required (Bearer Token, UserOnly policy)
 
 RESPONSE (200 OK): Array of completed stamp objects
 [
@@ -365,13 +502,12 @@ RESPONSE (404 Not Found):
 
 6.3 Generate Stamp Redemption QR Code
 --------------------------------------------------------------------------------
-Endpoint: POST /api/stamps/{stampId:guid}/redeem/qr
-Authentication: Required (Bearer Token)
+Endpoint: POST /api/stamps/{stampId:guid}/redemption-qr
+Authentication: Required (Bearer Token, UserOnly policy)
 
 RESPONSE (200 OK):
 {
   "qrId": "guid",
-  "qrCodeData": "string",
   "expiresAtUtc": "datetime (ISO 8601 format)"
 }
 
@@ -383,17 +519,17 @@ RESPONSE (400 Bad Request):
 
 6.4 Confirm Stamp Redemption QR Code
 --------------------------------------------------------------------------------
-Endpoint: POST /api/stamps/redeem/confirm
-Authentication: Required (ShopAdminOnly Policy)
+Endpoint: POST /api/stamps/redemption-qr/confirm
+Authentication: Required (Bearer Token, ShopAdminOnly policy)
 Content-Type: application/json
 
 REQUEST BODY:
 {
-  "qrCodeData": "string"
+  "qrId": "guid"
 }
 
 RESPONSE (200 OK):
-true/false (boolean)
+true (boolean)
 
 RESPONSE (400 Bad Request):
 {
@@ -404,7 +540,7 @@ RESPONSE (400 Bad Request):
 6.5 Get Active Shop Stamps (Shop Admin Only)
 --------------------------------------------------------------------------------
 Endpoint: GET /api/stamps/active
-Authentication: Required (ShopAdminOnly Policy)
+Authentication: Required (Bearer Token, ShopAdminOnly policy)
 
 RESPONSE (200 OK): Array of active stamp objects
 [
@@ -427,16 +563,59 @@ RESPONSE (404 Not Found):
 }
 
 
+6.6 Generate Stamp Collect QR Code (Shop Admin Only)
+--------------------------------------------------------------------------------
+Endpoint: POST /api/stamps/{stampId:guid}/collection-qr?stampsCount={stampsCount}
+Authentication: Required (Bearer Token, ShopAdminOnly policy)
+
+QUERY PARAMETERS:
+- stampsCount: int (optional, defaults to 1 if not provided or <= 0)
+
+RESPONSE (200 OK):
+{
+  "qrId": "guid",
+  "expiresAtUtc": "datetime (ISO 8601 format)"
+}
+
+RESPONSE (400 Bad Request):
+{
+  "error": "string"
+}
+
+
+6.7 Scan Stamp Collect QR Code
+--------------------------------------------------------------------------------
+Endpoint: POST /api/stamps/collection-qr/scan
+Authentication: Required (Bearer Token, UserOnly policy)
+Content-Type: application/json
+
+REQUEST BODY:
+{
+  "qrId": "guid"
+}
+
+RESPONSE (200 OK):
+{
+  "stampId": "guid",
+  "stampsCounter": 0,
+  "isCompleted": true/false
+}
+
+RESPONSE (400 Bad Request):
+{
+  "error": "string"
+}
+
+
 ================================================================================
-7. USER STAMP CARDS ENDPOINTS (/api/users/{userId}/stamp-cards)
-================================================================================
+7. USER STAMP CARDS ENDPOINTS (/api/users/stamp-cards)
 
 7.1 Get User Stamp Cards
 --------------------------------------------------------------------------------
-Endpoint: GET /api/users/{userId:guid}/stamp-cards
-Authentication: Required (Bearer Token)
+Endpoint: GET /api/users/stamp-cards
+Authentication: Required (Bearer Token, UserOnly policy)
 
-NOTE: The {userId} in the route is not used by the backend - it uses the authenticated user's ID
+NOTE: The endpoint uses the authenticated user's ID from the JWT token.
 
 RESPONSE (200 OK): Array of user stamp card objects
 [
@@ -445,7 +624,7 @@ RESPONSE (200 OK): Array of user stamp card objects
     "shopName": "string",
     "stampName": "string",
     "stampsCounter": 0,
-    "iconUrl": "string (optional, can be null)",
+    "iconUrl": "string (optional, Material icon name like \"circle\", \"star\", can be null)",
     "stampsRequired": 0,
     "stampDescription": "string (optional, can be null)"
   }
@@ -458,12 +637,12 @@ RESPONSE (404 Not Found):
 
 
 ================================================================================
-8. SHOP ADMINS ENDPOINTS (/api/shopadmins)
+8. SHOP ADMINS ENDPOINTS (/api/shop-admins)
 ================================================================================
 
 8.1 Shop Admin Login
 --------------------------------------------------------------------------------
-Endpoint: POST /api/shopadmins/login
+Endpoint: POST /api/shop-admins/login
 Authentication: Anonymous
 Content-Type: application/json
 
@@ -487,7 +666,7 @@ RESPONSE (400 Bad Request):
 
 8.2 Shop Admin Refresh Token
 --------------------------------------------------------------------------------
-Endpoint: POST /api/shopadmins/refresh
+Endpoint: POST /api/shop-admins/refresh
 Authentication: Anonymous
 Content-Type: application/json
 
@@ -506,6 +685,96 @@ RESPONSE (400 Bad Request):
 {
   "error": "string"
 }
+
+
+8.3 Shop Admin Confirm Points Redemption QR
+--------------------------------------------------------------------------------
+Endpoint: POST /api/shop-admins/points/redemption-qr/confirm
+Authentication: Required (Bearer Token, ShopAdminOnly policy)
+Content-Type: application/json
+
+REQUEST BODY:
+{
+  "qrId": "guid"
+}
+
+RESPONSE (200 OK):
+true (boolean)
+
+RESPONSE (400 Bad Request):
+{
+  "error": "string"
+}
+
+
+================================================================================
+9. RECEIPTS ENDPOINTS (/api/receipts)
+================================================================================
+
+9.1 Process Receipt OCR
+--------------------------------------------------------------------------------
+Endpoint: POST /api/receipts/ocr
+Authentication: Required (Bearer Token, UserOnly policy)
+Content-Type: multipart/form-data
+Headers: X-Mall-Id: <mallId guid>
+
+REQUEST: Multipart form with a single file field
+- file: image file (required)
+
+RESPONSE (200 OK):
+{
+  "storeName": "string (optional)",
+  "merchantName": "string (optional)",
+  "items": [
+    {
+      "name": "string (optional)",
+      "quantity": 0,
+      "unitPrice": 0.0,
+      "totalPrice": 0.0
+    }
+  ],
+  "subtotal": "decimal (optional)",
+  "currency": "string (optional)",
+  "isPendingReview": false,
+  "rawText": "string (optional)",
+  "matchedShopId": "guid (optional)",
+  "matchedShopName": "string (optional)",
+  "matchScore": "double (optional)"
+}
+
+RESPONSE (400 Bad Request):
+{
+  "error": "string"
+}
+
+RESPONSE (404 Not Found):
+{
+  "error": "string"
+}
+
+
+================================================================================
+10. HEALTH CHECK ENDPOINT
+================================================================================
+
+10.1 Health Check
+--------------------------------------------------------------------------------
+Endpoint: GET /health
+Authentication: Anonymous
+
+RESPONSE (200 OK):
+{
+  "status": "Healthy",
+  "database": "Healthy"  (or "Unhealthy")
+}
+
+RESPONSE (503 Service Unavailable):
+{
+  "status": "Unhealthy",
+  "database": "Unhealthy"
+}
+
+NOTE: This endpoint is NOT prefixed with /api. It's at the root /health.
 
 
 ================================================================================
@@ -533,13 +802,14 @@ AUTHENTICATION NOTES
 2. Include the token as: Authorization: Bearer <accessToken>
 3. When the access token expires, use the refresh token to get a new one
 4. Shop Admin endpoints use a different token (shop admin tokens)
-5. The "ShopAdminOnly" policy is required for certain stamp endpoints
+5. The "UserOnly" policy is used for standard user endpoints
+6. The "ShopAdminOnly" policy is used for shop admin specific endpoints
+7. The "X-Mall-Id" header is required for Shops and Receipts endpoints
 
-To set token in ApiService:
-  apiService.setToken(accessToken);
-
-To clear token on logout:
-  apiService.clearToken();
+Tokens are managed via AuthStorage (shared_preferences):
+  - Access token: AuthStorage.saveAccessToken(token)
+  - Refresh token: AuthStorage.saveRefreshToken(token)
+  - ApiService reads tokens automatically via AuthStorage.getAccessToken()
 
 
 ================================================================================
@@ -551,8 +821,65 @@ DATA TYPES REFERENCE
 - boolean: true/false
 - int: Integer numbers (e.g., 0, 1, 100)
 - decimal: Decimal numbers (e.g., 10.50)
+- double: Double-precision floating point (e.g., 0.85)
 - string: Text data
 - optional fields: Can be null or omitted
+
+
+================================================================================
+ENDPOINT SUMMARY
+================================================================================
+
+Auth:
+  POST   /api/auth/login                     (Anonymous)
+  POST   /api/auth/refresh                   (Anonymous)
+  POST   /api/auth/logout                    (Bearer Token)
+  POST   /api/auth/forgot-password           (Anonymous)
+  POST   /api/auth/reset-password            (Anonymous)
+
+Users:
+  POST   /api/users/register                 (Anonymous)     → Returns plain GUID string
+  GET    /api/users/{id}                     (UserOnly)
+  GET    /api/users/me                       (UserOnly)
+  GET    /api/users/points/balance           (UserOnly)     [?mallId=]
+  PUT    /api/users/me                       (UserOnly)
+  POST   /api/users/points/redemption-qr     (UserOnly)     → Returns {qrId, expiresAtUtc}
+  POST   /api/users/profile-image            (UserOnly)     → Multipart upload, returns boolean
+  POST   /api/users/points                   (UserOnly)     → Returns raw boolean
+
+Shops (X-Mall-Id header required):
+  GET    /api/shops                          (UserOnly)     [?categoryId=&searchTerm=]
+  GET    /api/shops/{shopId}                 (UserOnly)
+
+Categories:
+  GET    /api/categories                     (UserOnly)     [?mallId=]
+
+Offers:
+  GET    /api/offers                         (UserOnly)     [?mallId=]
+  GET    /api/offers/{mallId}/{shopId}       (UserOnly)
+
+Stamps:
+  GET    /api/stamps                         (UserOnly)     [?mallId=&shopId=]
+  GET    /api/stamps/completed               (UserOnly)
+  POST   /api/stamps/{stampId}/redemption-qr (UserOnly)
+  POST   /api/stamps/redemption-qr/confirm   (ShopAdminOnly) → Returns raw boolean
+  GET    /api/stamps/active                  (ShopAdminOnly)
+  POST   /api/stamps/{stampId}/collection-qr (ShopAdminOnly) [?stampsCount=]
+  POST   /api/stamps/collection-qr/scan      (UserOnly)
+
+User Stamp Cards:
+  GET    /api/users/stamp-cards              (UserOnly)
+
+Shop Admins:
+  POST   /api/shop-admins/login              (Anonymous)
+  POST   /api/shop-admins/refresh            (Anonymous)
+  POST   /api/shop-admins/points/redemption-qr/confirm (ShopAdminOnly) → Returns raw boolean
+
+Receipts (X-Mall-Id header required):
+  POST   /api/receipts/ocr                   (UserOnly)     → Returns full ReceiptOcrResult
+
+Health (NOT prefixed with /api):
+  GET    /health                             (Anonymous)    → Returns health status
 
 
 ================================================================================

@@ -1,5 +1,7 @@
 class ApiUrl {
-  static const String baseUrl = 'http://localhost:5000/api';
+  static const String baseUrl = 'http://192.168.1.44:8080/api';
+  static const String mallIdHeader = 'X-Mall-Id';
+  static const String defaultMallId = 'd86d8ee3-4bf9-47a8-b2c2-81a6f09bf001';
 
   // Auth endpoints
   static const String login = '$baseUrl/auth/login';
@@ -11,9 +13,15 @@ class ApiUrl {
   // Users endpoints
   static const String register = '$baseUrl/users/register';
   static const String getUserById = '$baseUrl/users';
-  static const String getUserPointsBalance = '$baseUrl/users/GetUserPointsBalance';
+  static const String getLoginUserDetails = '$baseUrl/users/me';
+  static const String getUserPointsBalance = '$baseUrl/users/points/balance';
+  static const String updateMyProfile = '$baseUrl/users/me';
+  static const String addPoints = '$baseUrl/users/points';
+  static const String generatePointsRedemptionQr =
+      '$baseUrl/users/points/redemption-qr';
+  static const String uploadProfileImage = '$baseUrl/users/profile-image';
 
-  // Shops endpoints
+  // Shops endpoints (mallId sent via X-Mall-Id header)
   static const String getShops = '$baseUrl/shops';
   static const String getShopById = '$baseUrl/shops';
 
@@ -26,15 +34,21 @@ class ApiUrl {
 
   // Stamps endpoints
   static const String getStamps = '$baseUrl/stamps';
-  static const String getCompletedStamps = '$baseUrl/stamps/Colmpeted';
-  static const String generateRedemptionQr = '$baseUrl/stamps';
-  static const String confirmRedemptionQr = '$baseUrl/stamps/redeem/confirm';
+  static const String getCompletedStamps = '$baseUrl/stamps/completed';
   static const String getActiveShopStamps = '$baseUrl/stamps/active';
+  static const String confirmRedemptionQr =
+      '$baseUrl/stamps/redemption-qr/confirm';
+  static const String scanCollectQr = '$baseUrl/stamps/collection-qr/scan';
 
   // User Stamp Cards endpoints
-  static const String getUserStampCards = '$baseUrl/users';
+  static const String getUserStampCards = '$baseUrl/users/stamp-cards';
 
-  // Shop Admins endpoints
-  static const String shopAdminLogin = '$baseUrl/shopadmins/login';
-  static const String shopAdminRefresh = '$baseUrl/shopadmins/refresh';
+  // Shop Admins endpoints (route: shop-admins)
+  static const String shopAdminLogin = '$baseUrl/shop-admins/login';
+  static const String shopAdminRefresh = '$baseUrl/shop-admins/refresh';
+  static const String shopAdminConfirmPointsRedemptionQr =
+      '$baseUrl/shop-admins/points/redemption-qr/confirm';
+
+  // Receipts endpoints
+  static const String receiptsOcr = '$baseUrl/receipts/ocr';
 }

@@ -6,13 +6,11 @@ class UserModel {
   final String lastName;
   final String phoneNumber;
   final String email;
-  final String passwordHash;
   final String gender;
   final String profileImageUrl;
-  final String tierId;
-  final DateTime createdAt;
   final List<StampModel> stamps;
   final double points;
+  final double evaluatedValue;
 
   UserModel({
     required this.email,
@@ -20,14 +18,24 @@ class UserModel {
     required this.firstName,
     required this.lastName,
     required this.phoneNumber,
-    required this.passwordHash,
     required this.gender,
-    required this.profileImageUrl,
-    required this.tierId,
-    required this.createdAt,
-    required this.stamps,
-    required this.points,
+    this.profileImageUrl = '',
+    this.stamps = const [],
+    this.points = 0,
+    this.evaluatedValue = 0,
   });
+
+  factory UserModel.fromJson(Map<String, dynamic> json) {
+    return UserModel(
+      id: json['id'] as String? ?? '',
+      email: json['email'] as String? ?? '',
+      firstName: json['firstName'] as String? ?? '',
+      lastName: json['lastName'] as String? ?? '',
+      phoneNumber: json['phone'] as String? ?? '',
+      gender: json['gender'] as String? ?? '',
+      profileImageUrl: json['profileImageUrl'] as String? ?? '',
+    );
+  }
 
   UserModel copyWith({
     String? email,
@@ -35,13 +43,11 @@ class UserModel {
     String? firstName,
     String? lastName,
     String? phoneNumber,
-    String? passwordHash,
     String? gender,
     String? profileImageUrl,
-    String? tierId,
-    DateTime? createdAt,
     List<StampModel>? stamps,
     double? points,
+    double? evaluatedValue,
   }) {
     return UserModel(
       email: email ?? this.email,
@@ -49,13 +55,11 @@ class UserModel {
       firstName: firstName ?? this.firstName,
       lastName: lastName ?? this.lastName,
       phoneNumber: phoneNumber ?? this.phoneNumber,
-      passwordHash: passwordHash ?? this.passwordHash,
       gender: gender ?? this.gender,
       profileImageUrl: profileImageUrl ?? this.profileImageUrl,
-      tierId: tierId ?? this.tierId,
-      createdAt: createdAt ?? this.createdAt,
       stamps: stamps ?? this.stamps,
       points: points ?? this.points,
+      evaluatedValue: evaluatedValue ?? this.evaluatedValue,
     );
   }
 }

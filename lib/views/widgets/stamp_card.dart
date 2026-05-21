@@ -2,7 +2,6 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:loop/models/stamp_model.dart';
-import 'package:loop/models/store_model.dart';
 import 'package:sizer/sizer.dart';
 
 class StampCard extends StatefulWidget {
@@ -43,9 +42,7 @@ class _StampCardState extends State<StampCard> {
   Widget build(BuildContext context) {
     final stamp = widget.stamp;
     final filled = stamp.completedSlots.clamp(0, stamp.totalSlots);
-    final storeName = stores
-        .firstWhere((store) => store.id == stamp.storeId)
-        .name;
+    final storeName = stamp.shopName ?? 'Store';
     final totalSlots = stamp.totalSlots <= 0 ? 1 : stamp.totalSlots;
     final maxPage = ((totalSlots - 1) / _iconsPerPage).floor();
     final startIndex = _page * _iconsPerPage;
@@ -54,7 +51,7 @@ class _StampCardState extends State<StampCard> {
 
     return SizedBox(
       width: 60.w,
-      height: 11.h,
+      height: 13.h,
       child: Card(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         elevation: 4,
@@ -168,7 +165,9 @@ class _StampCardState extends State<StampCard> {
               ),
               SizedBox(height: 1.h),
               Text(
-                stamp.description,
+                stamp.description ?? '',
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.center,
                 style: TextStyle(fontWeight: FontWeight.w500, fontSize: 15.sp),
               ),

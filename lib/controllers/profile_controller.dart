@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:http/http.dart';
 import 'package:loop/controllers/auth_controller.dart';
+import 'package:loop/core/network/api_service.dart';
 
 class ProfileProvider extends ChangeNotifier {
   final TextEditingController referController = TextEditingController();
   bool notificationsEnabled = true;
   AuthProvider? _authProvider;
+  final apiService = ApiService(client: Client());
 
   final formKey = GlobalKey<FormState>();
 
@@ -27,36 +30,6 @@ class ProfileProvider extends ChangeNotifier {
       phoneController = TextEditingController(text: user.phoneNumber);
       gender = normalizeGender(user.gender);
     }
-  }
-
-  Future<void> confirmDeleteAccount(BuildContext context) async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Delete account?'),
-        content: const Text('This action cannot be undone.'),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Cancel'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            style: TextButton.styleFrom(foregroundColor: Colors.red.shade700),
-            child: const Text('Delete'),
-          ),
-        ],
-      ),
-    );
-
-    if (confirmed != true) return;
-
-    //TODO: Send request to delete account
-
-    // ScaffoldMessenger.of(context).clearSnackBars();
-    // ScaffoldMessenger.of(
-    //   context,
-    // ).showSnackBar(const SnackBar(content: Text('Account deletion requested')));
   }
 
   void toggleNotifications(bool value) {
@@ -85,18 +58,33 @@ class ProfileProvider extends ChangeNotifier {
     }
   }
 
-  void saveEditUser(BuildContext context) async {
+  Future<void> saveEditUser(BuildContext context) async {
     if (!formKey.currentState!.validate()) return;
     final user = _authProvider?.user;
-    final updatedUser = user!.copyWith(
-      email: emailController.text.trim(),
-      phoneNumber: phoneController.text.trim(),
+    final normalized = normalizeGender(gender);
+    final genderForApi = normalized == 'M'
+        ? 'Male'
+        : normalized == 'F'
+        ? 'Female'
+        : null;
+    final response = await apiService.updateMyProfile(
       firstName: firstNameController.text.trim(),
       lastName: lastNameController.text.trim(),
-      gender: normalizeGender(gender),
+      phone: phoneController.text.trim(),
+      gender: genderForApi,
+      profileImageUrl: user?.profileImageUrl,
     );
-    _authProvider?.user = updatedUser;
-
+    if (response["success"]) {
+      final data = response["data"] as Map<String, dynamic>;
+      final updatedUser = user!.copyWith(
+        firstName: data['firstName'] as String? ?? user.firstName,
+        lastName: data['lastName'] as String? ?? user.lastName,
+        phoneNumber: data['phone'] as String? ?? user.phoneNumber,
+        gender: data['gender'] as String? ?? user.gender,
+        profileImageUrl: data['profileImageUrl'] as String?,
+      );
+      _authProvider?.user = updatedUser;
+    }
     if (!context.mounted) return;
     Get.back();
   }
@@ -108,6 +96,7 @@ class ProfileProvider extends ChangeNotifier {
     lastNameController.dispose();
     emailController.dispose();
     phoneController.dispose();
+    apiService.dispose();
     super.dispose();
   }
 }
