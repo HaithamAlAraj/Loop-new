@@ -5,7 +5,7 @@ import 'package:sizer/sizer.dart';
 class RedeemPointsCard extends StatelessWidget {
   final double pointsBalance;
   final double cashValue;
-  final int pointsPerJd;
+  final int minRedemptionThreshold;
   final TextEditingController controller;
   final VoidCallback onRedeem;
 
@@ -13,13 +13,14 @@ class RedeemPointsCard extends StatelessWidget {
     super.key,
     required this.pointsBalance,
     required this.cashValue,
-    required this.pointsPerJd,
+    required this.minRedemptionThreshold,
     required this.controller,
     required this.onRedeem,
   });
 
   @override
   Widget build(BuildContext context) {
+    final ratio = cashValue > 0 ? (pointsBalance ~/ cashValue) : 0;
     return Card(
       elevation: 2,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -107,8 +108,17 @@ class RedeemPointsCard extends StatelessWidget {
             SizedBox(height: 2.h),
             Center(
               child: Text(
-                '$pointsPerJd pts = 1 JD',
-                style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.w300),
+                ratio > 0
+                    ? '${ratio == 1 ? '1 point' : '$ratio points'} = 1 JD'
+                    : '${pointsBalance.toStringAsFixed(0)} pts / ${cashValue.toStringAsFixed(2)} JD = 1 JD',
+                style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.w500),
+              ),
+            ),
+            SizedBox(height: 1.h),
+            Center(
+              child: Text(
+                'Min. redemption: $minRedemptionThreshold pts',
+                style: TextStyle(fontSize: 14.sp, fontWeight: FontWeight.w400),
               ),
             ),
           ],

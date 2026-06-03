@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
+import 'package:http_parser/http_parser.dart';
 import 'package:mime/mime.dart';
 import 'api_url.dart';
 import '../services/auth_storage.dart';
@@ -114,9 +115,14 @@ class ApiService {
   Future<Map<String, dynamic>> getShops(
     String mallId,
     String? categoryId,
-    String? searchTerm,
-  ) async {
-    final queryParams = <String, String>{};
+    String? searchTerm, {
+    int pageNumber = 1,
+    int pageSize = 10,
+  }) async {
+    final queryParams = <String, String>{
+      'pageNumber': pageNumber.toString(),
+      'pageSize': pageSize.toString(),
+    };
     if (categoryId != null) queryParams['categoryId'] = categoryId;
     if (searchTerm != null) queryParams['searchTerm'] = searchTerm;
     final response = await _client.get(
@@ -163,6 +169,31 @@ class ApiService {
     final response = await _client.get(
       Uri.parse('${ApiUrl.getOffersByShop}/$mallId/$shopId'),
       headers: await _headers,
+    );
+    return _handleResponse(response.body, response.statusCode);
+  }
+
+  Future<Map<String, dynamic>> getOfferById(String offerId) async {
+    final response = await _client.get(
+      Uri.parse('${ApiUrl.getOfferById}/$offerId'),
+      headers: await _headers,
+    );
+    return _handleResponse(response.body, response.statusCode);
+  }
+
+  Future<Map<String, dynamic>> generateOfferRedemptionQr(String offerId) async {
+    final response = await _client.post(
+      Uri.parse('${ApiUrl.generateOfferRedemptionQr}/$offerId/redeem/qr'),
+      headers: await _headers,
+    );
+    return _handleResponse(response.body, response.statusCode);
+  }
+
+  Future<Map<String, dynamic>> confirmOfferRedemption(String qrId) async {
+    final response = await _client.post(
+      Uri.parse(ApiUrl.confirmOfferRedemption),
+      headers: await _headers,
+      body: jsonEncode({'qrId': qrId}),
     );
     return _handleResponse(response.body, response.statusCode);
   }
@@ -339,7 +370,7 @@ class ApiService {
         'file',
         fileBytes,
         filename: fileName,
-        contentType: http.MediaType(mimeParts[0], mimeParts[1]),
+        contentType: MediaType(mimeParts[0], mimeParts[1]),
       ),
     );
 
@@ -369,7 +400,7 @@ class ApiService {
         'ImageFile',
         fileBytes,
         filename: fileName,
-        contentType: http.MediaType(mimeParts[0], mimeParts[1]),
+        contentType: MediaType(mimeParts[0], mimeParts[1]),
       ),
     );
 
@@ -392,7 +423,7 @@ class ApiService {
       if (body.isEmpty) {
         return {'success': true, 'data': null};
       }
-      return {'success': true, 'data': jsonDecode(body)};
+      return {'success': true, 'data': _decodeResponseBody(body)};
     }
 
     if (body.isEmpty) {
@@ -402,7 +433,15 @@ class ApiService {
       };
     }
 
-    return {'success': false, 'error': jsonDecode(body)};
+    return {'success': false, 'error': _decodeResponseBody(body)};
+  }
+
+  dynamic _decodeResponseBody(String body) {
+    try {
+      return jsonDecode(body);
+    } on FormatException {
+      return body;
+    }
   }
 
   void dispose() => _client.close();

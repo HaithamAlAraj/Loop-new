@@ -17,17 +17,16 @@ class OfferModel {
 
   factory OfferModel.fromShopJson(Map<String, dynamic> json, {required String shopId}) {
     return OfferModel(
-      id: '',
+      id: json['offerId'] as String? ?? '',
       storeId: shopId,
       imageUrl: json['coverImageUrl'] as String? ?? '',
       description: json['offerDescription'] as String? ?? '',
-      isRedeemed: json['isRedeemed'] as bool? ?? false,
     );
   }
 
   factory OfferModel.fromCategoryItemJson(Map<String, dynamic> json) {
     return OfferModel(
-      id: '',
+      id: json['offerId'] as String? ?? '',
       imageUrl: json['coverImageUrl'] as String? ?? '',
       description: json['offerDescription'] as String? ?? '',
       shopName: json['shopName'] as String? ?? '',

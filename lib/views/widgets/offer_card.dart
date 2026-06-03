@@ -19,6 +19,7 @@ class OfferCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Card(
       elevation: 4,
+      color: Colors.grey.shade200,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       child: InkWell(
         onTap: onTap,
@@ -42,7 +43,10 @@ class OfferCard extends StatelessWidget {
                               style: TextStyle(fontWeight: FontWeight.w600),
                             ),
                           )
-                        : SafeNetworkImage(imageUrl: offer.imageUrl),
+                        : SafeNetworkImage(
+                            imageUrl: offer.imageUrl,
+                            fit: BoxFit.contain,
+                          ),
                   ),
                 ),
               ),
@@ -50,7 +54,10 @@ class OfferCard extends StatelessWidget {
               if (storeName.isNotEmpty)
                 Text(
                   storeName,
-                  style: TextStyle(fontWeight: FontWeight.w500, fontSize: 16.sp),
+                  style: TextStyle(
+                    fontWeight: FontWeight.w500,
+                    fontSize: 16.sp,
+                  ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),

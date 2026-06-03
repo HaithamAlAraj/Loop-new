@@ -11,6 +11,7 @@ class UserModel {
   final List<StampModel> stamps;
   final double points;
   final double evaluatedValue;
+  final int minRedemptionThreshold;
 
   UserModel({
     required this.email,
@@ -23,6 +24,7 @@ class UserModel {
     this.stamps = const [],
     this.points = 0,
     this.evaluatedValue = 0,
+    this.minRedemptionThreshold = 0,
   });
 
   factory UserModel.fromJson(Map<String, dynamic> json) {
@@ -48,6 +50,7 @@ class UserModel {
     List<StampModel>? stamps,
     double? points,
     double? evaluatedValue,
+    int? minRedemptionThreshold,
   }) {
     return UserModel(
       email: email ?? this.email,
@@ -60,6 +63,8 @@ class UserModel {
       stamps: stamps ?? this.stamps,
       points: points ?? this.points,
       evaluatedValue: evaluatedValue ?? this.evaluatedValue,
+      minRedemptionThreshold:
+          minRedemptionThreshold ?? this.minRedemptionThreshold,
     );
   }
 }

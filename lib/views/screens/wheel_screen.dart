@@ -16,11 +16,12 @@ class _WheelScreenState extends State<WheelScreen> {
   final SpinnerController controller = SpinnerController();
   int? reward;
   List<WheelSegment> segments = [
-    WheelSegment("5", 5, color: Colors.orange, probability: 0.2),
-    WheelSegment("10", 10, color: Colors.blue, probability: 0.2),
-    WheelSegment("3", 10, color: Colors.red[200], probability: 0.2),
-    WheelSegment("2", 10, color: Colors.purple[300], probability: 0.2),
-    WheelSegment("20", 10, color: Colors.green, probability: 0.2),
+    WheelSegment("5 points", 5, color: Colors.orange, probability: 0.166),
+    WheelSegment("10 points", 10, color: Colors.blue, probability: 0.166),
+    WheelSegment("3 points", 3, color: Colors.red[200], probability: 0.166),
+    WheelSegment("2 points", 2, color: Colors.purple[300], probability: 0.166),
+    WheelSegment("20 points", 20, color: Colors.green, probability: 0.166),
+    WheelSegment("No reward", 0, color: Colors.yellow[700], probability: 0.166),
   ];
   @override
   Widget build(BuildContext context) {
@@ -59,7 +60,7 @@ class _WheelScreenState extends State<WheelScreen> {
               ),
               onComplete: (result, index) {
                 setState(() {
-                  reward = int.parse(result.label);
+                  reward = int.parse(result.label[0]);
                   final authProvider = context.read<AuthProvider>();
                   authProvider.user = authProvider.user!.copyWith(
                     points: authProvider.user!.points + reward!,
@@ -76,11 +77,11 @@ class _WheelScreenState extends State<WheelScreen> {
                   border: Border.all(color: ColorPalette.secondary),
                   borderRadius: BorderRadius.circular(8),
                 ),
-                width: 30.w,
+                width: 42.w,
                 height: 5.h,
                 child: Center(
                   child: Text(
-                    "You won $reward!",
+                    "You won $reward points!",
                     style: TextStyle(color: Colors.white, fontSize: 18.sp),
                   ),
                 ),
@@ -88,17 +89,20 @@ class _WheelScreenState extends State<WheelScreen> {
             if (reward != null) SizedBox(height: 3.h),
             if (reward == null)
               ElevatedButton(
-              onPressed: () => controller.startSpin(),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: ColorPalette.primary,
-                foregroundColor: Colors.white,
-                padding: EdgeInsets.symmetric(vertical: 2.h, horizontal: 20.w),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
+                onPressed: () => controller.startSpin(),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: ColorPalette.primary,
+                  foregroundColor: Colors.white,
+                  padding: EdgeInsets.symmetric(
+                    vertical: 2.h,
+                    horizontal: 20.w,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                  ),
                 ),
+                child: Text("Spin!", style: TextStyle(fontSize: 18.sp)),
               ),
-              child: Text("Spin!", style: TextStyle(fontSize: 18.sp)),
-            ),
           ],
         ),
       ),

@@ -54,6 +54,7 @@ class _StampCardState extends State<StampCard> {
       height: 13.h,
       child: Card(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        color: Colors.grey.shade200,
         elevation: 4,
         child: Padding(
           padding: EdgeInsets.all(3.w),

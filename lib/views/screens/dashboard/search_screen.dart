@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:loop/controllers/dashboard_controller.dart';
 import 'package:loop/core/themes/color_palette.dart';
@@ -8,8 +9,62 @@ import 'package:loop/views/widgets/search_widgets/store_tile.dart';
 import 'package:provider/provider.dart';
 import 'package:sizer/sizer.dart';
 
-class SearchScreen extends StatelessWidget {
+class SearchScreen extends StatefulWidget {
   const SearchScreen({super.key});
+
+  @override
+  State<SearchScreen> createState() => _SearchScreenState();
+}
+
+class _SearchScreenState extends State<SearchScreen> {
+  final _scrollController = ScrollController();
+  Timer? _debounce;
+
+  @override
+  void initState() {
+    super.initState();
+    _scrollController.addListener(_onScroll);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      context.read<DashboardProvider>().searchController.addListener(
+        _onSearchChanged,
+      );
+    });
+  }
+
+  void _onScroll() {
+    final provider = context.read<DashboardProvider>();
+    if (_scrollController.position.pixels >=
+        _scrollController.position.maxScrollExtent - 200) {
+      provider.loadMoreShops();
+    }
+  }
+
+  void _onSearchChanged() {
+    _debounce?.cancel();
+    _debounce = Timer(const Duration(milliseconds: 400), () {
+      if (!mounted) return;
+      final provider = context.read<DashboardProvider>();
+      final catId = provider.selectedCategories.isNotEmpty
+          ? provider.selectedCategories.first.id
+          : null;
+      provider.fetchShops(
+        categoryId: catId,
+        searchTerm: provider.searchController.text.trim(),
+      );
+    });
+  }
+
+  @override
+  void dispose() {
+    _debounce?.cancel();
+    _scrollController.dispose();
+    try {
+      context.read<DashboardProvider>().searchController.removeListener(
+        _onSearchChanged,
+      );
+    } catch (_) {}
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -72,7 +127,8 @@ class SearchScreen extends StatelessWidget {
                       dashboardProvider.searchController.text.trim(),
                     );
 
-                    if (filteredStores.isEmpty) {
+                    if (filteredStores.isEmpty &&
+                        !dashboardProvider.isLoadingMore) {
                       return Center(
                         child: Text(
                           'No stores found',
@@ -82,15 +138,26 @@ class SearchScreen extends StatelessWidget {
                           ),
                         ),
                       );
-                    } else {
-                      return ListView.separated(
-                        itemCount: filteredStores.length,
-                        separatorBuilder: (_, _) => const Divider(height: 1),
-                        itemBuilder: (context, index) {
-                          return StoreTile(store: filteredStores[index]);
-                        },
-                      );
                     }
+
+                    return ListView.separated(
+                      controller: _scrollController,
+                      itemCount:
+                          filteredStores.length +
+                          (dashboardProvider.hasMore ? 1 : 0),
+                      separatorBuilder: (_, _) => const Divider(height: 1),
+                      itemBuilder: (context, index) {
+                        if (index == filteredStores.length) {
+                          return Padding(
+                            padding: EdgeInsets.all(2.h),
+                            child: const Center(
+                              child: CircularProgressIndicator(),
+                            ),
+                          );
+                        }
+                        return StoreTile(store: filteredStores[index]);
+                      },
+                    );
                   },
                 ),
               ),

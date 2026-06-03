@@ -40,7 +40,8 @@ class RedeemScreen extends StatelessWidget {
               else
                 Column(
                   children: dashboardProvider.completedStamps.map((stamp) {
-                    final storeName = stamp.shopName ??
+                    final storeName =
+                        stamp.shopName ??
                         dashboardProvider.storeName(stamp.storeId);
                     return Padding(
                       padding: EdgeInsets.only(bottom: 1.h),
@@ -61,8 +62,9 @@ class RedeemScreen extends StatelessWidget {
               SizedBox(height: 1.h),
               RedeemPointsCard(
                 pointsBalance: dashboardProvider.pointsBalance,
-                cashValue: dashboardProvider.pointsBalance / 10,
-                pointsPerJd: 10,
+                cashValue: dashboardProvider.cashValue,
+                minRedemptionThreshold:
+                    dashboardProvider.minRedemptionThreshold,
                 controller: dashboardProvider.pointsController,
                 onRedeem: () => dashboardProvider.onRedeemPoints(
                   dashboardProvider.pointsBalance,

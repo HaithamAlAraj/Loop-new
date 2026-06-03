@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -29,6 +30,10 @@ class DashboardProvider extends ChangeNotifier {
   Future<void>? _initFuture;
   bool _initialized = false;
   Future<void>? receiptInit;
+  int _currentPage = 1;
+  bool _hasMore = true;
+  bool _isLoadingMore = false;
+  static const int _pageSize = 10;
 
   Future<void> get initialization => _initFuture ?? Future.value();
   int currentIndex = 0;
@@ -47,7 +52,8 @@ class DashboardProvider extends ChangeNotifier {
     return user?.points ?? 0;
   }
 
-  double get cashValue => user?.evaluatedValue ?? 0 / 10;
+  double get cashValue => user?.evaluatedValue ?? 0;
+  int get minRedemptionThreshold => user?.minRedemptionThreshold ?? 0;
 
   UserModel? get user => _authProvider?.user;
   List<StampModel> get completedStamps => _completedStamps;
@@ -55,6 +61,8 @@ class DashboardProvider extends ChangeNotifier {
   List<StoreModel> get stores => _stores;
   List<CategoryModel> get categories => _categories;
   List<CategoryOffersModel> get categoryOffers => _categoryOffers;
+  bool get hasMore => _hasMore;
+  bool get isLoadingMore => _isLoadingMore;
 
   DashboardProvider() {
     _pages[0] = const HomeScreen();
@@ -64,18 +72,55 @@ class DashboardProvider extends ChangeNotifier {
     _pages[4] = const ProfileScreen();
   }
 
-  Future<void> fetchShops({String? categoryId, String? searchTerm}) async {
+  Future<void> fetchShops({String? categoryId, String? searchTerm, bool loadMore = false}) async {
+    if (loadMore) {
+      if (_isLoadingMore || !_hasMore) return;
+      _isLoadingMore = true;
+      notifyListeners();
+    } else {
+      _currentPage = 1;
+      _stores = [];
+      _hasMore = true;
+    }
+
     final response = await apiService.getShops(
       ApiUrl.defaultMallId,
       categoryId,
       searchTerm,
+      pageNumber: _currentPage,
+      pageSize: _pageSize,
     );
-    if (response["success"] && response["data"] is List) {
-      _stores = (response["data"] as List)
-          .map((e) => StoreModel.fromJson(e as Map<String, dynamic>))
-          .toList();
-      notifyListeners();
+
+    if (response["success"] && response["data"] is Map) {
+      final paginatedData = response["data"] as Map<String, dynamic>;
+      final shopList = paginatedData["data"];
+      if (shopList is List) {
+        final newStores = shopList
+            .map((e) => StoreModel.fromJson(e as Map<String, dynamic>))
+            .toList();
+
+        if (loadMore) {
+          _stores.addAll(newStores);
+        } else {
+          _stores = newStores;
+        }
+
+        _currentPage++;
+        _hasMore = newStores.length >= _pageSize;
+      }
     }
+
+    _isLoadingMore = false;
+    notifyListeners();
+  }
+
+  Future<void> loadMoreShops() async {
+    final catId = selectedCategories.isNotEmpty ? selectedCategories.first.id : null;
+    await fetchShops(
+      categoryId: catId,
+      searchTerm: searchController.text.trim(),
+      loadMore: true,
+    );
   }
 
   Future<void> fetchCategories() async {
@@ -281,6 +326,25 @@ class DashboardProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> onRedeemOffer(String offerId, String offerTitle) async {
+    final response = await apiService.generateOfferRedemptionQr(offerId);
+    if (!response["success"]) {
+      Get.closeAllSnackbars();
+      Get.snackbar("Error", "Failed to generate redemption QR");
+      return;
+    }
+    final data = response["data"] as Map<String, dynamic>;
+    final qrId = data['qrId'] as String;
+    final expiresAt = data['expiresAtUtc'] != null
+        ? DateTime.tryParse(data['expiresAtUtc'] as String)
+        : null;
+    await openQr(
+      payload: qrId,
+      title: 'Redeem $offerTitle',
+      expiresAt: expiresAt,
+    );
+  }
+
   Future<void> onRedeemStamp(StampModel stamp, String storeName) async {
     if (stamp.id.isEmpty) {
       Get.closeAllSnackbars();
@@ -383,6 +447,8 @@ class DashboardProvider extends ChangeNotifier {
       selectedCategories.add(category);
     }
     notifyListeners();
+    final catId = selectedCategories.isNotEmpty ? selectedCategories.first.id : null;
+    fetchShops(categoryId: catId, searchTerm: searchController.text.trim());
   }
 
   @override

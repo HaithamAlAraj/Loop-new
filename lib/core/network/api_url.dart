@@ -1,7 +1,7 @@
 class ApiUrl {
   static const String baseUrl = 'http://192.168.1.44:8080/api';
   static const String mallIdHeader = 'X-Mall-Id';
-  static const String defaultMallId = 'd86d8ee3-4bf9-47a8-b2c2-81a6f09bf001';
+  static const String defaultMallId = '22222222-0000-0000-0000-000000000001';
 
   // Auth endpoints
   static const String login = '$baseUrl/auth/login';
@@ -31,6 +31,9 @@ class ApiUrl {
   // Offers endpoints
   static const String getOffersByShopCategory = '$baseUrl/offers';
   static const String getOffersByShop = '$baseUrl/offers';
+  static const String getOfferById = '$baseUrl/offers';
+  static const String generateOfferRedemptionQr = '$baseUrl/offers';
+  static const String confirmOfferRedemption = '$baseUrl/offers/redeem/confirm';
 
   // Stamps endpoints
   static const String getStamps = '$baseUrl/stamps';

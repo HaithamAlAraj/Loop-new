@@ -35,6 +35,7 @@ class AuthProvider extends ChangeNotifier {
       notifyListeners();
     }
   }
+
   final apiService = ApiService(client: Client());
 
   @override
@@ -100,15 +101,6 @@ class AuthProvider extends ChangeNotifier {
     if (value.length < 8) {
       return 'Password must be at least 8 characters';
     }
-    if (!RegExp(r'[A-Z]').hasMatch(value)) {
-      return 'Password must contain at least one uppercase letter';
-    }
-    if (!RegExp(r'[a-z]').hasMatch(value)) {
-      return 'Password must contain at least one lowercase letter';
-    }
-    if (!RegExp(r'[0-9]').hasMatch(value)) {
-      return 'Password must contain at least one number';
-    }
     return null;
   }
 
@@ -139,12 +131,20 @@ class AuthProvider extends ChangeNotifier {
 
   Future<void> fetchPoints() async {
     if (user == null) return;
-    final response = await apiService.getUserPointsBalance(ApiUrl.defaultMallId);
+    final response = await apiService.getUserPointsBalance(
+      ApiUrl.defaultMallId,
+    );
     if (response["success"] && response["data"] is Map) {
       final data = response["data"] as Map<String, dynamic>;
       final points = (data['totalPoints'] as num?)?.toDouble() ?? 0;
       final evaluatedValue = (data['evaluatedValue'] as num?)?.toDouble() ?? 0;
-      user = user!.copyWith(points: points, evaluatedValue: evaluatedValue);
+      final minRedemptionThreshold =
+          (data['minRedemptionThreshold'] as num?)?.toInt() ?? 0;
+      user = user!.copyWith(
+        points: points,
+        evaluatedValue: evaluatedValue,
+        minRedemptionThreshold: minRedemptionThreshold,
+      );
     }
   }
 
@@ -199,7 +199,9 @@ class AuthProvider extends ChangeNotifier {
         }
       }
       final error = response["error"];
-      final message = error is Map ? (error["error"] ?? 'Login failed') : 'Login failed';
+      final message = error is Map
+          ? (error["error"] ?? 'Login failed')
+          : 'Login failed';
       Get.closeAllSnackbars();
       Get.snackbar('Error', message.toString());
     } catch (e) {
@@ -232,7 +234,9 @@ class AuthProvider extends ChangeNotifier {
         return;
       }
       final error = response["error"];
-      final message = error is Map ? (error["error"] ?? 'Registration failed') : 'Registration failed';
+      final message = error is Map
+          ? (error["error"] ?? 'Registration failed')
+          : 'Registration failed';
       Get.closeAllSnackbars();
       Get.snackbar('Error', message.toString());
     } catch (e) {
