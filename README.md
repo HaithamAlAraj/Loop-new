@@ -88,14 +88,17 @@ A mall loyalty rewards mobile app built with Flutter. Users collect stamps at pa
 | Login | Signup | Signup Details |
 |------|-------|---------|
 | ![Login](assets/screenshots/login.png) | ![Signup](assets/screenshots/signup.png) | ![Signup Details](assets/screenshots/signup_details.png) |
-|------|-------|---------|
+
 | Home | Redeem | Search |
 |------|-------|---------|
 | ![Home](assets/screenshots/home.png) | ![Redeem](assets/screenshots/redeem.png) | ![Search](assets/screenshots/search.png) |
-|------|-------|---------|
+
 | Search | Profile | Store Profile |
 |------|-------|---------|
 | ![Search](assets/screenshots/search.png) | ![Profile](assets/screenshots/profile.png) | ![Store Profile](assets/screenshots/store_profile_adidas.png) |
+
+## Demo Video
+https://justedujo-my.sharepoint.com/:v:/g/personal/haalaraj22_cit_just_edu_jo/IQA2kYnGXnwbQ7Yzt_FTTeahAal1nTmSBfIY4kx7sLrWo94?nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJPbmVEcml2ZUZvckJ1c2luZXNzIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXciLCJyZWZlcnJhbFZpZXciOiJNeUZpbGVzTGlua0NvcHkifX0&e=L5tLYR
 
 ## Project Structure
 
