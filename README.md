@@ -85,9 +85,17 @@ A mall loyalty rewards mobile app built with Flutter. Users collect stamps at pa
 
 ## Screenshots
 
-| Home | Login | Search |
+| Login | Signup | Signup Details |
 |------|-------|---------|
-| ![Home](assets/screenshots/home.png) | ![Login](assets/screenshots/login.png) | ![QR](assets/screenshots/search.png) |
+| ![Login](assets/screenshots/login.png) | ![Signup](assets/screenshots/signup.png) | ![Signup Details](assets/screenshots/signup_details.png) |
+|------|-------|---------|
+| Home | Redeem | Search |
+|------|-------|---------|
+| ![Home](assets/screenshots/home.png) | ![Redeem](assets/screenshots/redeem.png) | ![Search](assets/screenshots/search.png) |
+|------|-------|---------|
+| Search | Profile | Store Profile |
+|------|-------|---------|
+| ![Search](assets/screenshots/search.png) | ![Profile](assets/screenshots/profile.png) | ![Store Profile](assets/screenshots/store_profile_adidas.png) |
 
 ## Project Structure
 
