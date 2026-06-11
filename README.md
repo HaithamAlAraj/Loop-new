@@ -83,6 +83,12 @@ A mall loyalty rewards mobile app built with Flutter. Users collect stamps at pa
 | **QR** | `mobile_scanner` (scan), `qr_flutter` (generate) |
 | **OCR** | Backend receipt OCR with merchant matching |
 
+## Screenshots
+
+| Home | Login | Search |
+|------|-------|---------|
+| ![Home](assets/screenshots/home.png) | ![Login](assets/screenshots/login.png) | ![QR](assets/screenshots/search.png) |
+
 ## Project Structure
 
 ```

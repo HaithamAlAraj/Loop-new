@@ -156,7 +156,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               ),
                             ),
                             SizedBox(
-                              height: 30.h,
+                              height: 32.h,
                               child: ClipRRect(
                                 clipBehavior: Clip.none,
                                 child: ListView.builder(

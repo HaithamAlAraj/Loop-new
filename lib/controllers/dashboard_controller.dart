@@ -288,6 +288,7 @@ class DashboardProvider extends ChangeNotifier {
         fetchCompletedStamps(),
       ]);
     }
+    notifyListeners();
   }
 
   void setUser(UserModel? newUser) {
@@ -321,6 +322,7 @@ class DashboardProvider extends ChangeNotifier {
     );
     await Future.wait([
       fetchCompletedStamps(),
+      fetchCategoryOffers(),
       if (_authProvider != null) _authProvider!.fetchPoints(),
     ]);
     notifyListeners();

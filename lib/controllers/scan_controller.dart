@@ -6,11 +6,17 @@ import 'package:http/http.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:loop/core/network/api_service.dart';
 import 'package:loop/core/network/api_url.dart';
+import 'package:loop/controllers/auth_controller.dart';
 
 class ScanProvider extends ChangeNotifier {
   File? image;
   final picker = ImagePicker();
   final apiService = ApiService(client: Client());
+  AuthProvider? _authProvider;
+
+  void setAuthProvider(AuthProvider authProvider) {
+    _authProvider = authProvider;
+  }
 
   Future<void> pickImage() async {
     final pickedFile = await picker.pickImage(source: ImageSource.camera);
@@ -25,6 +31,7 @@ class ScanProvider extends ChangeNotifier {
       Get.back();
       if (response["success"]) {
         final data = response["data"] as Map<String, dynamic>;
+        await _authProvider?.fetchPoints();
         Get.snackbar(
           '✅ Receipt Accepted',
           'Merchant: ${data['merchantName'] ?? 'Unknown'}',

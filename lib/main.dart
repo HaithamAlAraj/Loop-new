@@ -29,7 +29,13 @@ class MyApp extends StatelessWidget {
             return dashboardProvider;
           },
         ),
-        ChangeNotifierProvider(create: (_) => ScanProvider()),
+        ChangeNotifierProxyProvider<AuthProvider, ScanProvider>(
+          create: (_) => ScanProvider(),
+          update: (_, authProvider, scanProvider) {
+            scanProvider!.setAuthProvider(authProvider);
+            return scanProvider;
+          },
+        ),
       ],
       child: Sizer(
         builder: (context, orientation, screenType) => GetMaterialApp(
