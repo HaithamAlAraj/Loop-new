@@ -106,15 +106,14 @@ class RedeemPointsCard extends StatelessWidget {
               ),
             ),
             SizedBox(height: 2.h),
-            Center(
-              child: Text(
-                ratio > 0
-                    ? '${ratio == 1 ? '1 point' : '$ratio points'} = 1 JD'
-                    : '${pointsBalance.toStringAsFixed(0)} pts / ${cashValue.toStringAsFixed(2)} JD = 1 JD',
-                style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.w500),
+            if (ratio > 0) ...[
+              Center(
+                child: Text('${ratio == 1 ? '1 point' : '$ratio points'} = 1 JD',
+                  style: TextStyle(fontSize: 16.sp, fontWeight: FontWeight.w500),
+                ),
               ),
-            ),
-            SizedBox(height: 1.h),
+              SizedBox(height: 1.h),
+            ],
             Center(
               child: Text(
                 'Min. redemption: $minRedemptionThreshold pts',
